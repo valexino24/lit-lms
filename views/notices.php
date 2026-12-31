@@ -1,0 +1,13 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+lit_set( 'Notices' );
+$uid  = get_current_user_id();
+$rows = lit_rows( 'SELECT * FROM {notices} WHERE user_id = %d ORDER BY id DESC LIMIT 60', $uid );
+$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( 'UPDATE ' . lit_t( 'notices' ) . ' SET read_at = %d WHERE user_id = %d AND read_at = 0', time(), $uid ) );
+?>
+<div class="wrap narrow"><h1>Notices</h1>
+	<?php if ( ! $rows ) : ?><p class="lede">Nothing yet. Reminders, marks and messages appear here.</p><?php endif; ?>
+	<div class="shelf"><?php foreach ( $rows as $n ) : ?>
+		<article class="panel pad notice<?php echo $n->read_at ? '' : ' new'; ?>"><h3><?php echo esc_html( $n->subject ); ?></h3><p><?php echo nl2br( esc_html( $n->body ) ); ?></p><p class="meta"><?php echo esc_html( human_time_diff( $n->created_at ) ); ?> ago<?php if ( $n->url && 'notices' !== $n->url ) : ?><span><a href="<?php echo esc_url( lit_url( $n->url ) ); ?>">Open</a></span><?php endif; ?></p></article>
+	<?php endforeach; ?></div>
+</div>

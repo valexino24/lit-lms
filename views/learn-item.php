@@ -1,0 +1,50 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+lit_set( $i->title, 'player' );
+$uid  = get_current_user_id();
+$back = lit_url( 'learn/' . $c->slug );
+// The next item this student can reach.
+$next = null; $hit = false;
+$all  = lit_weeks( $c->id );
+foreach ( lit_items( $c->id ) as $x ) {
+	if ( $hit ) {
+		foreach ( $all as $wn => $xw ) { if ( (int) $xw->id === (int) $x->week_id && ( $preview || lit_week_state( $c, $xw, $wn + 1, $e )->open ) ) { $next = $x; } }
+		break;
+	}
+	if ( (int) $x->id === (int) $i->id ) { $hit = true; }
+}
+$can = ! $preview && $st->submit;
+?>
+<div class="play-grid">
+<div class="stage">
+	<?php echo lit_video( $i->video, $i->title ); // phpcs:ignore ?>
+	<div class="item">
+	<p class="crumb"><?php $onpath = lit_path_of( $e ); if ( $onpath ) : ?><a href="<?php echo esc_url( lit_url( 'paths/' . $onpath[0]->slug ) ); ?>"><?php echo esc_html( $onpath[0]->title ); ?></a>, <?php endif; ?><a href="<?php echo esc_url( $back ); ?>"><?php echo esc_html( $c->title ); ?></a>, week <?php echo (int) $no; ?></p>
+	<h1><?php echo esc_html( $i->title ); ?></h1>
+	<p class="meta"><?php echo esc_html( lit_type_name( $i->type ) ); ?><?php echo $i->minutes ? '<span>' . esc_html( lit_plural( $i->minutes, 'minute' ) ) . '</span>' : ''; ?></p>
+	<?php if ( lit_can_edit( $c, $uid ) ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/item/' . $i->id ) ); ?>">Edit this <?php echo esc_html( strtolower( lit_type_name( $i->type ) ) ); ?></a></p><?php endif; ?>
+	<?php if ( trim( wp_strip_all_tags( $i->body ) ) ) : ?><div class="prose"><?php echo lit_clean_html( $i->body ); // phpcs:ignore ?></div><?php endif; ?>
+
+	<?php $is = ''; $paper = array(); if ( 'lesson' === $i->type ) : list( $is ) = lit_item_status( $i, $uid ); ?>
+		<?php
+		$paper = lit_questions( $i ) ? lit_paper( $i, lit_check_seed( $i->id, $uid ) ) : array();
+		$chk   = $GLOBALS['lit_check'] ?? null;
+		$given = $chk['given'] ?? array();
+		if ( $paper && ( $preview || ( $can && 'done' !== $is ) ) ) : ?>
+		<form method="post" class="quiz check" id="check"><?php if ( ! $preview ) { echo lit_nonce( 'lesson_done' ); } // phpcs:ignore ?><input type="hidden" name="item_id" value="<?php echo (int) $i->id; ?>"><input type="hidden" name="then" value="<?php echo $next ? (int) $next->id : 0; ?>">
+			<h2>Check what you learned</h2>
+			<?php if ( $chk ) : $bad = count( array_keys( $chk['marks'], 0, true ) ); ?><p class="flash flash-bad" role="alert" data-problem="Not quite yet" data-to=".miss"><?php echo esc_html( lit_plural( $bad, 'answer is', 'answers are' ) ); ?> not right yet. Look at the lesson again, then try <?php echo 1 === $bad ? 'that question' : 'those questions'; ?> once more.</p><?php endif; ?>
+			<?php foreach ( $paper as $n => $q ) : ?><fieldset<?php echo $chk && 0 === $chk['marks'][ $n ] ? ' class="miss"' : ''; ?>><legend><span><?php echo (int) $n + 1; ?></span> <?php echo nl2br( esc_html( $q['q'] ) ); ?></legend><?php require LIT_DIR . 'views/part-inputs.php'; ?></fieldset><?php endforeach; ?>
+		</form>
+		<?php elseif ( $can && 'done' !== $is ) : ?>
+		<form method="post" id="lessondone"><?php echo lit_nonce( 'lesson_done' ); // phpcs:ignore ?><input type="hidden" name="item_id" value="<?php echo (int) $i->id; ?>"><input type="hidden" name="then" value="<?php echo $next ? (int) $next->id : 0; ?>"></form>
+		<?php elseif ( 'done' === $is ) : ?><div class="finish"><div class="donemark"><?php echo lit_icon( 'check' ); // phpcs:ignore ?> You have done this lesson.<?php if ( $can ) { echo ' ' . lit_button( 'lesson_done', array( 'item_id' => $i->id, 'undo' => 1 ), 'Undo', 'btn-link' ); } // phpcs:ignore ?></div></div><?php endif; ?>
+	<?php elseif ( 'assignment' === $i->type ) : require LIT_DIR . 'views/part-assignment.php'; ?>
+	<?php else : require LIT_DIR . 'views/part-quiz.php'; ?>
+	<?php endif; ?>
+	<?php if ( 'exam' !== $i->type ) { require LIT_DIR . 'views/part-talk.php'; } ?>
+</div>
+	<?php require LIT_DIR . 'views/part-nextbar.php'; ?>
+</div>
+<aside class="contents" aria-label="Course contents"><h2>Contents</h2><?php $now = $i->id; require LIT_DIR . 'views/part-contents.php'; ?></aside>
+</div>

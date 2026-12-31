@@ -1,0 +1,5 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } lit_set( 'History' ); $rows = lit_rows( 'SELECT id, made_at, user_id, via, what, undone FROM {history} ORDER BY id DESC LIMIT 100' ); ?>
+<div class="wrap narrow"><p class="crumb"><a href="<?php echo esc_url( lit_url( 'manage/pages' ) ); ?>">Website</a></p><h1>History</h1><p class="lede">Every change to pages, settings and course material, by people and by Claude. Undo puts that one thing back to how it was just before the change.</p>
+	<?php if ( ! $rows ) : ?><p>Nothing has been changed yet.</p><?php endif; ?>
+	<ul class="items list"><?php foreach ( $rows as $h ) : ?><li><div><span class="what"><b><?php echo esc_html( $h->what ); ?></b><small><?php echo esc_html( ( 'claude' === $h->via ? 'Claude' : lit_name( $h->user_id ) ) . ', ' . lit_date( $h->made_at, true ) ); ?></small></span><?php echo $h->undone ? '<span class="tag">Undone</span>' : lit_button( 'undo', array( 'history_id' => $h->id ), 'Undo', 'btn btn-line', 'Put this back to how it was before?' ); // phpcs:ignore ?></div></li><?php endforeach; ?></ul>
+</div>

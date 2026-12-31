@@ -1,0 +1,144 @@
+<?php
+/**
+ * Notices on the site, and the emails that go with them. Emails wait in a queue and
+ * leave a few at a time, because free hosting limits how many can be sent each hour.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/** Send one email straight away. */
+function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = false ) {
+	if ( ! $user || preg_match( '/@example\.(com|test|org)$/', $user->user_email ) && ! defined( 'LIT_TEST_MAIL' ) ) { return true; } // Demo accounts.
+	$s    = lit_settings();
+	$off  = $optional ? lit_url( 'mail-off', array( 'u' => $user->ID, 'k' => lit_mail_key( $user->ID ) ) ) : '';
+	$html = '<div style="background:#F6F5F6;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1F1B1D"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E3DFE1;border-radius:10px;padding:28px">'
+		. '<p style="margin:0 0 20px;font-weight:bold;color:' . esc_attr( $s['primary'] ) . '">' . esc_html( $s['name'] ) . '</p><div style="font-size:16px;line-height:1.55">' . wpautop( make_clickable( esc_html( $body ) ) ) . '</div>'
+		. ( $url ? '<p style="margin:24px 0 0"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:' . esc_attr( $s['primary'] ) . ';color:#fff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:99px">Open</a></p>' : '' ) . '</div>'
+		. ( $off ? '<p style="max-width:560px;margin:14px auto 0;font-size:13px;color:#635C5F;text-align:center">You get this because you are a student. <a href="' . esc_url( $off ) . '" style="color:#635C5F">Stop reminder and message emails</a></p>' : '' ) . '</div>';
+	$head = array( 'Content-Type: text/html; charset=UTF-8' );
+	$r    = $reply_to ? get_userdata( $reply_to ) : null;
+	$back = $r ? $r->user_email : $s['email'];
+	if ( is_email( $back ) ) { $head[] = 'Reply-To: ' . $back; }
+	if ( $off ) { $head[] = 'List-Unsubscribe: <' . $off . '>'; }
+	$name = function () use ( $s ) { return $s['name']; };
+	add_filter( 'wp_mail_from_name', $name );
+	$ok = wp_mail( $user->user_email, wp_specialchars_decode( $subject, ENT_QUOTES ), $html, $head );
+	remove_filter( 'wp_mail_from_name', $name );
+	return $ok;
+}
+
+function lit_mail_key( $user_id ) { return substr( hash_hmac( 'sha256', 'mail-off|' . $user_id, wp_salt( 'auth' ) ), 0, 32 ); }
+
+/** Kinds a person can switch off. Decisions about their account and work always arrive. */
+function lit_mail_optional( $kind ) { return in_array( $kind, array( 'week', 'due', 'message', 'answer' ), true ); }
+
+/** Tell someone something, on the site and by email. $once stops the same thing being said twice. */
+function lit_notify( $user_id, $kind, $subject, $body, $path = '', $once = '', $reply_to = 0 ) {
+	$u = get_userdata( $user_id );
+	if ( ! $u || lit_is_off( $user_id ) ) { return false; }
+	$once = $once ? $once : $kind . '-' . wp_generate_password( 12, false );
+	if ( lit_val( 'SELECT id FROM {notices} WHERE user_id = %d AND dedupe = %s', $user_id, $once ) ) { return false; }
+	$mail = ! ( lit_mail_optional( $kind ) && get_user_meta( $user_id, 'lit_mail_off', true ) );
+	return (bool) lit_insert( 'notices', array( 'user_id' => $user_id, 'kind' => $kind, 'dedupe' => mb_substr( $once, 0, 80 ), 'subject' => mb_substr( $subject, 0, 200 ), 'body' => $body, 'url' => $path, 'reply_to' => $reply_to, 'created_at' => time(), 'mail' => $mail ? 1 : 0 ) );
+}
+
+/** Tell the people who can approve or mark: the group's instructor, or the admins when there is none. */
+function lit_notify_staff( $course_id, $student_id, $kind, $subject, $body, $path, $once ) {
+	$t = $student_id ? (int) lit_val( 'SELECT g.instructor_id FROM {enrolments} e JOIN {groups} g ON g.id = e.group_id WHERE e.course_id = %d AND e.user_id = %d', $course_id, $student_id ) : 0;
+	$to = $t ? array( $t ) : get_users( array( 'capability' => 'lit_manage', 'fields' => 'ID', 'number' => 20 ) );
+	if ( ! $student_id && $course_id ) { foreach ( lit_rows( 'SELECT DISTINCT instructor_id FROM {groups} WHERE course_id = %d AND path_id = 0 AND instructor_id > 0', $course_id ) as $g ) { $to[] = $g->instructor_id; } }
+	foreach ( array_unique( array_map( 'intval', $to ) ) as $id ) { lit_notify( $id, $kind, $subject, $body, $path, $once ); }
+}
+
+/* ---------- The regular job ---------- */
+
+add_filter( 'cron_schedules', function ( $s ) { $s['lit_five'] = array( 'interval' => 300, 'display' => 'Every five minutes' ); return $s; } );
+add_action( 'init', function () { if ( get_option( 'lit_db_version' ) && ! wp_next_scheduled( 'lit_tick' ) ) { wp_schedule_event( time() + 60, 'lit_five', 'lit_tick' ); } } );
+add_action( 'lit_tick', 'lit_tick' );
+
+function lit_tick() {
+	global $wpdb;
+	// Only one copy of this job may run at a time, or people would get emails twice.
+	if ( ! $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', DB_NAME . $wpdb->prefix . 'lit_tick' ) ) ) { return; }
+	lit_reminders();
+	$rate = min( 100, max( 1, (int) lit_settings( 'mail_rate' ) ) );
+	foreach ( lit_rows( 'SELECT * FROM {notices} WHERE mail = 1 ORDER BY id LIMIT %d', $rate ) as $n ) {
+		$u  = get_userdata( $n->user_id );
+		$ok = $u && lit_mail_now( $u, $n->subject, $n->body, $n->url ? lit_url( $n->url ) : '', $n->reply_to, lit_mail_optional( $n->kind ) );
+		lit_update( 'notices', array( 'mail' => $ok ? 2 : ( $n->tries >= 4 || ! $u ? 3 : 1 ), 'tries' => $n->tries + 1 ), $n->id );
+		if ( ! $ok && $u ) { break; } // The mail server is refusing, so wait for the next turn.
+	}
+	// Accounts that were never confirmed or approved are cleared after two weeks.
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	foreach ( get_users( array( 'meta_key' => 'lit_code', 'fields' => 'all', 'number' => 20, 'date_query' => array( array( 'before' => '14 days ago' ) ) ) ) as $u ) { // phpcs:ignore
+		if ( lit_can_edit_person( $u->ID ) && ! lit_val( 'SELECT COUNT(*) FROM {enrolments} WHERE user_id = %d', $u->ID ) ) { wp_delete_user( $u->ID ); }
+	}
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . lit_t( 'notices' ) . ' WHERE created_at < %d AND mail <> 1', time() - 120 * DAY_IN_SECONDS ) );
+	$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', DB_NAME . $wpdb->prefix . 'lit_tick' ) );
+}
+
+/** Queue "a week has opened" and "work closes soon" for everyone they apply to. */
+function lit_reminders() {
+	foreach ( lit_rows( "SELECT * FROM {courses} WHERE status = 'published'" ) as $c ) {
+		$weeks = lit_weeks( $c->id );
+		$items = lit_items( $c->id );
+		if ( ! $weeks || ! $items ) { continue; }
+		foreach ( lit_rows( 'SELECT * FROM {enrolments} WHERE course_id = %d AND completed_at = 0 AND paused_at = 0', $c->id ) as $e ) {
+			$todo = null;
+			$due  = array();
+			foreach ( $weeks as $n => $w ) {
+				$st = lit_week_state( $c, $w, $n + 1, $e );
+				if ( $n && $st->open && ( ! $e->path_id || 'spread' === lit_path( $e->path_id )->pace ) && $st->opens && time() - $st->opens < DAY_IN_SECONDS && time() >= $st->opens ) {
+					lit_notify( $e->user_id, 'week', 'Week ' . ( $n + 1 ) . ' is open: ' . $c->title, 'Week ' . ( $n + 1 ) . ( 'Week ' . ( $n + 1 ) === $w->title ? '' : ', ' . $w->title . ',' ) . ' has just opened.', 'learn/' . $c->slug, 'week-' . $w->id );
+				}
+				$left = $st->closes - time();
+				if ( ! $st->submit || $left > 2 * DAY_IN_SECONDS ) { continue; }
+				$todo = null === $todo ? lit_report( $c->id, $e->user_id, $items ) : $todo;
+				foreach ( $items as $i ) { if ( (int) $i->week_id === (int) $w->id && in_array( $todo['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) && 'lesson' !== $i->type ) { $due[ $st->closes ][] = $i->title; } }
+			}
+			// One reminder for everything that closes at the same moment.
+			foreach ( $due as $closes => $open ) {
+				lit_notify( $e->user_id, 'due', 'Closing ' . lit_date( $closes - 60 ) . ': ' . $c->title, "Still to hand in:\n\n" . implode( "\n", array_slice( $open, 0, 10 ) ) . "\n\nWork closes " . lit_close_date( $closes ) . '.', 'learn/' . $c->slug, 'due-' . $c->id . '-' . $closes );
+			}
+		}
+	}
+}
+
+/* ---------- Messages from admins and instructors ---------- */
+
+/** Who a person may write to: value => label. */
+function lit_audiences( $user_id ) {
+	$out = array();
+	$all = user_can( $user_id, 'lit_manage' );
+	if ( $all ) { $out['all'] = 'Everyone on a course'; $out['staff'] = 'All instructors and admins'; }
+	if ( $all ) { foreach ( lit_rows( 'SELECT * FROM {paths} ORDER BY title' ) as $p ) { $out[ 'path-' . $p->id ] = 'Learning path: ' . $p->title; } }
+	foreach ( lit_rows( 'SELECT * FROM {courses} ORDER BY starts_at DESC' ) as $c ) {
+		$groups = lit_rows( 'SELECT * FROM {groups} WHERE course_id = %d ORDER BY name', $c->id );
+		if ( $all ) { $out[ 'course-' . $c->id ] = $c->title; $out[ 'behind-' . $c->id ] = $c->title . ': students with work left to do'; }
+		foreach ( $groups as $g ) { if ( $all || (int) $g->instructor_id === (int) $user_id ) { $out[ 'group-' . $g->id ] = $c->title . ': ' . $g->name; } }
+	}
+	return $out;
+}
+
+function lit_send_message( $sender, $audience, $subject, $body ) {
+	$who = lit_audiences( $sender );
+	if ( ! isset( $who[ $audience ] ) ) { return new WP_Error( 'lit', 'Choose who to write to.' ); }
+	$subject = mb_substr( sanitize_text_field( $subject ), 0, 150 );
+	$body    = mb_substr( sanitize_textarea_field( $body ), 0, 8000 );
+	if ( '' === $subject || '' === $body ) { return new WP_Error( 'lit', 'Write a subject and a message.' ); }
+	list( $kind, $id ) = array_pad( explode( '-', $audience ), 2, 0 );
+	$id = (int) $id;
+	if ( 'all' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT DISTINCT user_id FROM {enrolments} WHERE paused_at = 0' ), 'user_id' ); }
+	elseif ( 'staff' === $kind ) { $ids = get_users( array( 'capability' => 'lit_teach', 'fields' => 'ID' ) ); }
+	elseif ( 'path' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {path_members} WHERE path_id = %d AND joined_at > 0', $id ), 'user_id' ); }
+	elseif ( 'group' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {enrolments} WHERE group_id = %d AND paused_at = 0', $id ), 'user_id' ); }
+	else {
+		$ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {enrolments} WHERE course_id = %d AND paused_at = 0', $id ), 'user_id' );
+		if ( 'behind' === $kind ) { $items = lit_items( $id ); $ids = array_filter( $ids, function ( $u ) use ( $id, $items ) { $r = lit_report( $id, $u, $items ); return $r['done'] < $r['total']; } ); }
+	}
+	if ( ! $ids ) { return new WP_Error( 'lit', 'Nobody is in that group at the moment.' ); }
+	$m = lit_insert( 'messages', array( 'sender_id' => $sender, 'audience' => $who[ $audience ], 'subject' => $subject, 'body' => $body, 'people' => count( $ids ), 'created_at' => time() ) );
+	foreach ( $ids as $u ) { lit_notify( $u, 'message', $subject, $body . "\n\n" . lit_name( $sender ), 'notices', 'msg-' . $m, $sender ); }
+	return count( $ids );
+}
+
+function lit_unread() { return (int) lit_val( 'SELECT COUNT(*) FROM {notices} WHERE user_id = %d AND read_at = 0', get_current_user_id() ); }
