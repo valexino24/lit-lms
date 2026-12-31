@@ -422,3 +422,12 @@ document.querySelectorAll('input[type=password]').forEach(function (i) {
 	b.addEventListener('click', function (e) { e.preventDefault(); set(i.type === 'password'); i.focus(); });
 	if (i.form) { i.form.addEventListener('submit', function () { set(false); }); }
 });
+
+/* The More menu on phones closes on Escape and when something else is tapped. */
+(function () {
+	var m = document.querySelector('.more');
+	if (!m) { return; }
+	document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) { m.open = false; } });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+	window.addEventListener('pageshow', function () { m.open = false; });
+})();

@@ -69,19 +69,28 @@ ob_start();
 	<?php endif; ?>
 	<?php if ( 'land' === $class ) : ?><nav class="pub links-top" aria-label="Main"><?php foreach ( $site['menu'] as $l ) : ?><a class="wide" href="<?php echo esc_url( lit_link( $l['link'] ) ); ?>"><?php echo esc_html( $l['label'] ); ?></a><?php endforeach; ?></nav><?php endif; ?>
 	<?php if ( $user->ID ) : ?>
-	<a class="bell" href="<?php echo esc_url( lit_url( 'notices' ) ); ?>" aria-label="Notices<?php echo $bell ? ', ' . (int) $bell . ' new' : ''; ?>"><?php echo lit_icon( 'bell' ); // phpcs:ignore ?><?php echo $bell ? '<em>' . (int) min( 99, $bell ) . '</em>' : ''; ?></a>
-	<details class="me"><summary aria-label="Your account"><?php echo lit_avatar( $user->ID ); // phpcs:ignore ?><span class="nm"><?php echo esc_html( strtok( $user->display_name, ' ' ) ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
-		<div class="drop"><b><?php echo esc_html( $user->display_name ); ?></b><small><?php echo esc_html( $user->user_email ); ?></small><a href="<?php echo esc_url( lit_landing_for() ); ?>">My page</a><a href="<?php echo esc_url( lit_url( 'profile' ) ); ?>">Profile</a><a href="<?php echo esc_url( lit_home_url() ); ?>">Home page</a><?php echo lit_button( 'logout', array(), 'Log out', 'btn-link' ); // phpcs:ignore ?></div>
+	<details class="me"><summary aria-label="Your account<?php echo $bell ? ', ' . (int) $bell . ' new ' . ( 1 === (int) $bell ? 'notification' : 'notifications' ) : ''; ?>"><span class="mine"><?php echo lit_avatar( $user->ID ); // phpcs:ignore ?><?php echo $bell ? '<i></i>' : ''; ?></span><span class="nm"><?php echo esc_html( strtok( $user->display_name, ' ' ) ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
+		<div class="drop"><b><?php echo esc_html( $user->display_name ); ?></b><small><?php echo esc_html( $user->user_email ); ?></small><a class="nots" href="<?php echo esc_url( lit_url( 'notices' ) ); ?>">Notifications<?php echo $bell ? '<em>' . (int) min( 99, $bell ) . '<span class="sr"> new</span></em>' : ''; ?></a><a href="<?php echo esc_url( lit_landing_for() ); ?>">My page</a><a href="<?php echo esc_url( lit_url( 'profile' ) ); ?>">Profile</a><a href="<?php echo esc_url( lit_home_url() ); ?>">Home page</a><?php echo lit_button( 'logout', array(), 'Log out', 'btn-link' ); // phpcs:ignore ?></div>
 	</details>
 	<?php elseif ( 'account' !== $class ) : ?>
 	<nav class="pub" aria-label="Account"><a class="btn btn-line" href="<?php echo esc_url( lit_url( 'login' ) ); ?>">Log in</a></nav>
 	<?php endif; ?>
 </div></header>
 <?php if ( $side ) : ?>
+<?php
+	// Phones show four links and put the rest behind More. Up to five links simply fit.
+	$pick = current_user_can( 'lit_manage' ) ? array( 'manage', 'manage/courses', 'students', 'teach/requests' ) : array( 'teach', 'questions', 'students', 'teach/students' );
+	$rest = count( $menu ) > 5 ? array_filter( $menu, function ( $m ) use ( $pick ) { return ! in_array( $m[0], $pick, true ); } ) : array();
+	$link = function ( $m, $class = '' ) use ( $count, $active ) {
+		$n = $count[ $m[0] ] ?? 0;
+		return '<a href="' . esc_url( lit_url( $m[0] ) ) . '"' . ( $active === $m[0] ? ' aria-current="page"' : '' ) . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>' . lit_icon( $m[2] ) . '<span>' . esc_html( $m[1] ) . '</span>' . ( $n ? '<em>' . (int) $n . '<span class="sr"> new</span></em>' : '' ) . '</a>';
+	};
+	$more = 0;
+	foreach ( $rest as $m ) { $more += $count[ $m[0] ] ?? 0; }
+?>
 <nav class="side" aria-label="Main">
-	<?php foreach ( $menu as $m ) : $n = $count[ $m[0] ] ?? 0; ?>
-	<a href="<?php echo esc_url( lit_url( $m[0] ) ); ?>"<?php echo $active === $m[0] ? ' aria-current="page"' : ''; ?><?php echo empty( $m[3] ) ? '' : ' class="gap"'; ?>><?php echo lit_icon( $m[2] ); // phpcs:ignore ?><span><?php echo esc_html( $m[1] ); ?></span><?php echo $n ? '<em>' . (int) $n . '<span class="sr"> new</span></em>' : ''; ?></a>
-	<?php endforeach; ?>
+	<?php foreach ( $menu as $k => $m ) { echo $link( $m, trim( ( empty( $m[3] ) ? '' : 'gap ' ) . ( isset( $rest[ $k ] ) ? 'xtra' : '' ) ) ); } // phpcs:ignore ?>
+	<?php if ( $rest ) : ?><details class="more"><summary<?php echo in_array( $active, array_column( $rest, 0 ), true ) ? ' class="on"' : ''; ?>><?php echo lit_icon( 'more' ); // phpcs:ignore ?><span>More</span><?php echo $more ? '<em>' . (int) $more . '<span class="sr"> new</span></em>' : ''; ?></summary><div class="sheet"><?php foreach ( $rest as $m ) { echo $link( $m ); } // phpcs:ignore ?></div></details><?php endif; ?>
 </nav>
 <?php endif; ?>
 <main id="main">
