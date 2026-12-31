@@ -1,6 +1,6 @@
 <?php if ( ! defined( 'ABSPATH' ) ) { exit; } lit_set( 'Create a learning path' ); $p = null; ?>
 <div class="wrap narrow">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'manage/paths' ) ); ?>">Learning paths</a></p>
+	<?php echo lit_goback( lit_url( 'manage/paths' ) ); // phpcs:ignore ?>
 	<h1>Create a learning path</h1>
 	<form method="post" class="stack"><?php echo lit_nonce( 'save_path' ); // phpcs:ignore ?>
 		<?php require LIT_DIR . 'views/part-pathfields.php'; ?>

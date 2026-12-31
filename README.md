@@ -73,3 +73,8 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 ## 3.9.0
 - `inc/images.php`: `lit_pic()` prints every picture with light WebP copies (480, 960, up to 1600 wide) kept in uploads/lit-img. Copies are made after a page has been sent, the first time a picture is seen. Originals are untouched. Bundled photos have a `-480.webp` beside them.
 - `inc/empty.php`: `lit_empty( drawing, title, text, links )` for any page with nothing on it. Drawings are in `lit_art()` and follow the main colour.
+
+## 3.10.0
+- Only admins approve or decline (`lit_do_approve`, `lit_do_decline`, field `one` = path-1 / course-3). `lit_pending()` shows the list on Students, Requests, the path, Learning groups and Overview. Instructors see it without buttons.
+- `lit_goback()` replaces breadcrumbs. `data-back` in lit.js goes to the previous page, or to the given address after a save.
+- `lit_do_delete_person`: admins delete students and instructors. An instructor's answers and uploaded pictures are kept.

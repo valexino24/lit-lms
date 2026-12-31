@@ -64,7 +64,7 @@ function lit_waiting_list( $viewer ) {
 	foreach ( $out as $id => $want ) {
 		$u = get_userdata( $id );
 		// Instructors only see people who have confirmed their email.
-		if ( ! $u || lit_is_off( $id ) || ( ! $admin && lit_unverified( $id ) ) ) { continue; }
+		if ( ! $u || lit_is_staff( $id ) || lit_is_off( $id ) || ( ! $admin && lit_unverified( $id ) ) ) { continue; }
 		$ok = array_values( array_intersect( $want, array_map( 'intval', $mine ) ) );
 		// Someone who asked for another instructor's course is not this instructor's decision.
 		$go = $paths[ $id ] ?? array();

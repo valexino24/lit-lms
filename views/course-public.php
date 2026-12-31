@@ -20,14 +20,14 @@ if ( $e ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'learn/' . $c->s
 <?php elseif ( ! $can ) : ?><p><b><?php echo 'ended' === lit_course_state( $c ) ? 'This course has ended.' : 'This course is not taking new students.'; ?></b></p>
 <?php elseif ( 'manual' === lit_join_rule() ) : ?><p><b>An admin or instructor adds students to this course.</b><?php if ( ! $uid && lit_can_signup() ) : ?> <a href="<?php echo esc_url( lit_url( 'register' ) ); ?>">Create an account</a> so they can add you.<?php endif; ?></p>
 <?php elseif ( $first && $uid ) : ?><p><b>Finish <a href="<?php echo esc_url( lit_url( 'courses/' . $first->slug ) ); ?>"><?php echo esc_html( $first->title ); ?></a> first.</b> Then you can take this course.</p>
-<?php elseif ( $uid && ! $open && lit_has_requested( $c->id, $uid ) ) : ?><p><b>Enrollment sent.</b> The course opens on your page once an admin or instructor approves it.</p>
+<?php elseif ( $uid && ! $open && lit_has_requested( $c->id, $uid ) ) : ?><p><b>Enrollment sent.</b> The course opens on your page once an admin approves it.</p>
 <?php elseif ( $uid ) : echo lit_button( 'enrol', array( 'course_id' => $c->id ), 'Enroll in this course', 'btn' ); // phpcs:ignore ?>
 <?php elseif ( lit_can_signup() ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'register', array( 'next' => $here ) ) ); ?>">Enroll in this course</a><p>Have an account? <a href="<?php echo esc_url( lit_url( 'login', array( 'next' => $here ) ) ); ?>">Log in</a></p>
 <?php else : ?><a class="btn" href="<?php echo esc_url( lit_url( 'login', array( 'next' => $here ) ) ); ?>">Log in to start</a><p>Logins come from an admin.</p><?php endif;
 $cta = ob_get_clean();
 ?>
 <div class="cband"><div class="wrap">
-	<div>
+	<div><?php echo lit_goback( lit_url( 'courses' ) ); // phpcs:ignore ?>
 		<h1><?php echo esc_html( $c->title ); ?></h1>
 		<?php if ( $c->summary ) : ?><p class="lede"><?php echo esc_html( $c->summary ); ?></p><?php endif; ?>
 		<?php if ( $t ) : ?><p class="by">With <?php echo esc_html( implode( ', ', $t ) ); ?></p><?php endif; ?>

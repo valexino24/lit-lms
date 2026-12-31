@@ -298,6 +298,13 @@ function lit_video( $url, $title ) {
 }
 
 /** A small form that sends one instruction, shown as a button. */
+/** The list of people waiting for a yes or no, kept apart so it cannot disturb the page it is on. */
+function lit_pending( $only = '', $user = 0 ) { require LIT_DIR . 'views/part-pending.php'; }
+
+function lit_goback( $url, $history = true ) {
+	return '<p class="goback"><a href="' . esc_url( $url ) . '"' . ( $history ? ' data-back' : '' ) . '><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/></svg>Go back</a></p>';
+}
+
 function lit_button( $action, $fields, $label, $class = 'btn-quiet', $confirm = '' ) {
 	$h = '<form method="post" class="inline"' . ( $confirm ? ' data-confirm="' . esc_attr( $confirm ) . '"' : '' ) . '>' . lit_nonce( $action );
 	foreach ( $fields as $k => $v ) { $h .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">'; }
@@ -315,7 +322,8 @@ add_filter( 'login_redirect', function ( $to, $req, $user ) {
 }, 10, 3 );
 add_action( 'deleted_user', function ( $id ) {
 	lit_delete_files( lit_rows( 'SELECT * FROM {submissions} WHERE user_id = %d', $id ) );
-	foreach ( array( 'submissions', 'progress', 'enrolments', 'requests', 'notices', 'posts', 'notes', 'path_members', 'editors' ) as $t ) { lit_delete( $t, array( 'user_id' => $id ) ); }
+	foreach ( array( 'submissions', 'progress', 'enrolments', 'requests', 'notices', 'posts', 'notes', 'path_members', 'editors' ) as $t ) { if ( 'posts' === $t && ! empty( $GLOBALS['lit_keep_replies'] ) ) { continue; } lit_delete( $t, array( 'user_id' => $id ) ); }
 	lit_update( 'groups', array( 'instructor_id' => 0 ), array( 'instructor_id' => $id ) );
+	lit_update( 'path_members', array( 'instructor_id' => 0 ), array( 'instructor_id' => $id ) );
 	foreach ( lit_rows( 'SELECT * FROM {paths} WHERE FIND_IN_SET(%d, instructor_ids)', $id ) as $p ) { lit_update( 'paths', array( 'instructor_ids' => implode( ',', array_diff( explode( ',', $p->instructor_ids ), array( (string) $id ) ) ) ), $p->id ); lit_path_changed( $p->id ); }
 } );

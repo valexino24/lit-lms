@@ -15,7 +15,7 @@ foreach ( lit_weeks( $c->id ) as $n => $w ) {
 ?>
 <div class="wrap cpage">
 	<div class="cmain">
-		<?php $onpath = lit_path_of( $e ); if ( $onpath ) : ?><p class="crumb"><a href="<?php echo esc_url( lit_url( 'paths/' . $onpath[0]->slug ) ); ?>"><?php echo esc_html( $onpath[0]->title ); ?></a></p><?php endif; ?>
+		<?php $onpath = lit_path_of( $e ); echo lit_goback( $onpath ? lit_url( 'paths/' . $onpath[0]->slug ) : lit_landing_for() ); // phpcs:ignore ?>
 		<h1><?php echo esc_html( $c->title ); ?></h1>
 		<?php if ( $group && $group->instructor_id ) : ?><p class="by">With <?php echo esc_html( lit_name( $group->instructor_id ) ); ?></p><?php endif; ?>
 		<?php if ( ! $preview && $e->completed_at ) : ?><p class="flash flash-ok">Well done. You finished this course on <?php echo esc_html( lit_date( $e->completed_at ) ); ?>.<?php if ( $e->cert_code ) : ?> <a href="<?php echo esc_url( lit_url( 'certificate/' . $e->cert_code ) ); ?>">See your certificate</a><?php endif; ?></p>

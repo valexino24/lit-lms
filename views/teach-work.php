@@ -11,7 +11,7 @@ $newer = (int) lit_val( 'SELECT COUNT(*) FROM {submissions} WHERE item_id = %d A
 $texts = $quiz ? array_filter( $data['questions'], function ( $q ) { return 'text' === $q['type']; } ) : array();
 ?>
 <div class="wrap narrow item">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'teach' ) ); ?>">Marking</a></p>
+	<?php echo lit_goback( lit_url( 'teach' ) ); // phpcs:ignore ?>
 	<h1><?php echo esc_html( lit_name( $s->user_id ) ); ?></h1>
 	<p class="lede"><?php echo esc_html( $i->title . ', ' . $c->title ); ?>. Handed in <?php echo esc_html( lit_date( $s->submitted_at, true ) ); ?><?php echo $s->attempt > 1 ? ', attempt ' . (int) $s->attempt : ''; ?>. <a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id . '/' . $s->user_id ) ); ?>">See all their work</a></p>
 	<?php if ( ! $quiz && trim( wp_strip_all_tags( $i->body ) ) ) : ?><details class="brief"><summary>What they were asked to do</summary><div class="prose"><?php echo lit_clean_html( $i->body ); // phpcs:ignore ?></div></details><?php endif; ?>

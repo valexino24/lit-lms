@@ -45,7 +45,7 @@ function lit_student_summary( $user_id, $teacher = 0 ) {
 				if ( ! in_array( $r['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) ) { continue; }
 				list( $n, $st ) = $weeks[ $i->week_id ];
 				if ( $st->ended || ( $st->open && $st->closes && time() >= $st->closes ) ) { $x->missed[] = $i; }
-				elseif ( $st->submit ) { $x->due[] = $i; if ( $n < $last && 'finish' !== ( lit_path_of( $e )[0]->pace ?? '' ) ) { $x->late[] = $i; } }
+				elseif ( $st->submit ) { $x->due[] = $i; if ( $n < $last && time() - (int) $e->enrolled_at > 3 * DAY_IN_SECONDS && 'finish' !== ( lit_path_of( $e )[0]->pace ?? '' ) ) { $x->late[] = $i; } }
 			}
 		}
 		$began  = $began || $x->open;

@@ -416,7 +416,7 @@ aside .rich-box{min-height:7rem}
 .pop h2{margin:0;font-size:1.3rem;overflow-wrap:anywhere}
 .pop p{margin:.6rem 0 1.5rem;color:var(--soft);overflow-wrap:anywhere}
 .pop input{margin:0 0 1.25rem!important}
-.pop .acts{display:grid;gap:.6rem;margin:0}
+.pop .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.6rem;margin:0}
 .pop .btn{width:100%}
 .pop-danger .pop-i{background:#FBECEA;color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){.pop[open]{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(.6rem) scale(.98)}}}
@@ -763,3 +763,27 @@ main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}
 .verdict .rows small{display:block;color:var(--soft)}.verdict .vnote{margin:1rem 0;color:var(--soft)}
 @media (max-width:30rem){.vtop{flex-direction:column}}
 .good .vmark{background:none;color:var(--ok)}.good .vmark .ic{width:3.25rem;height:3.25rem}
+
+/* Go back, approvals, and buttons side by side */
+.goback{margin:0 0 .75rem}
+.goback a{display:inline-flex;align-items:center;gap:.45rem;min-height:2.5rem;padding:.35rem 1rem .35rem .7rem;border:1px solid var(--line);border-radius:99rem;background:#fff;color:var(--ink);font-weight:600;font-size:.9375rem;text-decoration:none}
+.goback a:hover{border-color:var(--main);color:var(--main)}
+.goback svg{width:1.15rem;height:1.15rem;flex:none}
+.cband .goback{margin-bottom:1.1rem}
+.cband .goback a{color:var(--ink)}
+.pend{margin-block:1.25rem;border-color:var(--main)}
+.pend h2 .tag{vertical-align:middle;margin-left:.35rem}
+.ask1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem 1rem;align-items:center;padding:1rem 1.25rem}
+.ask1 .what{min-width:0;overflow-wrap:anywhere}
+.two{display:flex;gap:.6rem}
+.two form{margin:0;flex:1 1 0}
+.two .btn{width:100%;white-space:nowrap}
+@media (max-width:47.99rem){
+	.ask1{grid-template-columns:auto minmax(0,1fr)}
+	.ask1 .two,.ask1>.tag{grid-column:1/-1}
+	.ask1>.tag{justify-self:start}
+	.s-hero .acts,.empty .acts,.headrow .acts,.cta-box .acts{flex-wrap:nowrap;gap:.6rem;width:100%}
+	.s-hero .acts>.btn,.empty .acts>.btn,.headrow .acts>.btn,.cta-box .acts>.btn{flex:1 1 auto;min-width:0;padding-inline:.7rem;font-size:clamp(.84rem,3.9vw,1rem)}
+	.empty .acts>.btn:only-child,.headrow .acts>.btn:only-child,.cta-box .acts>.btn:only-child{flex:0 1 auto;padding-inline:1.4rem}
+	.s-hero .acts>.btn{white-space:nowrap}
+}

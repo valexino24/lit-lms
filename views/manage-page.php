@@ -5,7 +5,7 @@ lit_set( 'Edit: ' . $p['title'] );
 $types = array(); foreach ( lit_section_types() as $k => $t ) { $types[ $k ] = array( 'name' => $t[0], 'fields' => $t[1] ); }
 $pic = get_transient( 'lit_picture_' . get_current_user_id() );
 ?>
-<div class="wrap narrow"><p class="crumb"><a href="<?php echo esc_url( lit_url( 'manage/pages' ) ); ?>">Website</a></p>
+<div class="wrap narrow"><?php echo lit_goback( lit_url( 'manage/pages' ) ); // phpcs:ignore ?>
 	<div class="headrow"><h1><?php echo esc_html( $p['title'] ); ?></h1><a class="btn btn-line" href="<?php echo esc_url( 'home' === $slug ? lit_home_url() : lit_url( 'page/' . $slug ) ); ?>" target="_blank" rel="noopener">See the page</a></div>
 	<details class="wset panel"<?php echo $pic ? ' open' : ''; ?>><summary><?php echo lit_icon( 'plus' ); // phpcs:ignore ?> Add a picture</summary>
 		<?php if ( $pic ) : ?><div class="copy"><img src="<?php echo esc_url( $pic ); ?>" alt="" style="max-height:8rem"><textarea readonly rows="2"><?php echo esc_textarea( $pic ); ?></textarea><button type="button" class="btn" data-copy>Copy address</button></div><?php endif; ?>

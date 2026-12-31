@@ -9,7 +9,7 @@ $admin = current_user_can( 'lit_manage' );
 $tch   = lit_can_preview( $c, get_current_user_id() );
 ?>
 <div class="wrap">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( $admin ? 'manage/courses' : 'teach/editing' ) ); ?>"><?php echo $admin ? 'Courses' : 'Editing'; ?></a></p>
+	<?php echo lit_goback( lit_url( $admin ? 'manage/courses' : 'teach/editing' ) ); // phpcs:ignore ?>
 	<div class="headrow"><h1><?php echo esc_html( $c->title ); ?></h1>
 	<div class="acts"><?php echo ! $admin ? '' : ( $live ? lit_button( 'publish', array( 'course_id' => $c->id, 'to' => 'draft' ), 'Unpublish', 'btn btn-line', 'Students will lose access until you publish it again.' ) : lit_button( 'publish', array( 'course_id' => $c->id, 'to' => 'published' ), 'Publish', 'btn' ) ); // phpcs:ignore ?></div></div>
 	<p class="lede"><?php echo $live ? 'Published.' : 'Draft. Students cannot see it yet.'; ?></p>

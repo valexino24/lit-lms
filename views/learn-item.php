@@ -19,7 +19,7 @@ $can = ! $preview && $st->submit;
 <div class="stage">
 	<?php echo lit_video( $i->video, $i->title ); // phpcs:ignore ?>
 	<div class="item">
-	<p class="crumb"><?php $onpath = lit_path_of( $e ); if ( $onpath ) : ?><a href="<?php echo esc_url( lit_url( 'paths/' . $onpath[0]->slug ) ); ?>"><?php echo esc_html( $onpath[0]->title ); ?></a>, <?php endif; ?><a href="<?php echo esc_url( $back ); ?>"><?php echo esc_html( $c->title ); ?></a>, week <?php echo (int) $no; ?></p>
+	<?php echo lit_goback( $back, false ); // phpcs:ignore ?><p class="meta"><?php echo esc_html( $c->title ); ?><span>Week <?php echo (int) $no; ?></span></p>
 	<h1><?php echo esc_html( $i->title ); ?></h1>
 	<p class="meta"><?php echo esc_html( lit_type_name( $i->type ) ); ?><?php echo $i->minutes ? '<span>' . esc_html( lit_plural( $i->minutes, 'minute' ) ) . '</span>' : ''; ?></p>
 	<?php if ( lit_can_edit( $c, $uid ) ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/item/' . $i->id ) ); ?>">Edit this <?php echo esc_html( strtolower( lit_type_name( $i->type ) ) ); ?></a></p><?php endif; ?>

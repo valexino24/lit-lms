@@ -15,9 +15,10 @@ $row   = function ( $k ) use ( $id ) {
 <?php };
 ?>
 <div class="wrap narrow">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'students' ) ); ?>"><?php echo $admin ? 'Students' : 'My students'; ?></a></p>
+	<?php echo lit_goback( lit_url( 'students' ) ); // phpcs:ignore ?>
 	<div class="headrow"><h1><?php echo esc_html( lit_name( $id ) ); ?></h1><span class="tag tag-<?php echo esc_attr( $x->status[1] ); ?>"><?php echo esc_html( $x->status[2] ); ?></span></div>
 	<p class="lede"><a href="mailto:<?php echo esc_attr( $u->user_email ); ?>"><?php echo esc_html( $u->user_email ); ?></a>. Last seen: <?php echo esc_html( lcfirst( lit_seen( $id ) ) ); ?>.</p>
+	<?php lit_pending( '', (int) $id ); ?>
 	<div class="todo"><div><b><?php echo (int) $x->percent; ?>%</b><span>completed</span></div><div><b><?php echo (int) $x->finished; ?></b><span>of <?php echo esc_html( lit_plural( count( $x->courses ), 'course' ) ); ?> finished</span></div><div><b><?php echo (int) $x->missed; ?></b><span>missed</span></div><div><b><?php echo null === $x->average ? 'None' : esc_html( lit_score( $x->average ) ); ?></b><span><?php echo null === $x->average ? 'marked yet' : 'average mark'; ?></span></div></div>
 	<?php foreach ( $x->paths as $p ) : $in = array_filter( $x->courses, function ( $k ) use ( $p ) { return (int) $k->e->path_id === (int) $p->id; } ); $order = array_flip( array_map( function ( $c ) { return (int) $c->id; }, lit_path_courses( $p ) ) ); usort( $in, function ( $a, $b ) use ( $order ) { return ( $order[ $a->c->id ] ?? 99 ) <=> ( $order[ $b->c->id ] ?? 99 ); } ); ?>
 	<section class="bweek lgroup"><header><div><h2><?php echo esc_html( $p->title ); ?></h2><p>Learning path<?php echo $p->teacher ? ', with ' . esc_html( lit_name( $p->teacher ) ) : ''; ?></p></div><?php if ( $p->cert_code ) : ?><a href="<?php echo esc_url( lit_url( 'certificate/' . $p->cert_code ) ); ?>">Certificate</a><?php elseif ( $admin ) : ?><a href="<?php echo esc_url( lit_url( 'manage/path/' . $p->id ) ); ?>#students">Manage</a><?php endif; ?></header>
@@ -26,5 +27,5 @@ $row   = function ( $k ) use ( $id ) {
 	<?php $one = array_filter( $x->courses, function ( $k ) { return ! $k->e->path_id; } ); if ( $one ) : ?><section class="bweek lgroup"><header><div><h2>Single courses</h2></div></header><ul class="items"><?php foreach ( $one as $k ) { $row( $k ); } ?></ul></section><?php endif; ?>
 	<?php if ( ! $x->courses ) : ?><?php echo lit_empty( 'courses', 'Not on a course yet', $admin ? 'Add them to a learning group and their progress will show here.' : 'Their progress will show here once they join one.', $admin ? array( 'Add to a learning group' => 'teach/students' ) : array(), true ); // phpcs:ignore ?><?php endif; ?>
 	<?php if ( $asked ) : $w = count( array_filter( $asked, function ( $p ) { return ! $p->answered; } ) ); ?><p>Asked <?php echo esc_html( lit_plural( count( $asked ), 'question' ) . ( $w ? ', ' . $w . ' waiting for a reply' : ', all answered' ) ); ?>. <a href="<?php echo esc_url( lit_url( 'questions' ) ); ?>">Open questions</a></p><?php endif; ?>
-	<?php if ( $admin ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/people', array( 'find' => rawurlencode( $u->user_email ) ) ) ); ?>">Login, password and role</a></p><?php endif; ?>
+	<?php if ( $admin ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/people', array( 'find' => rawurlencode( $u->user_email ) ) ) ); ?>">Login, password and role</a></p><p><?php echo lit_delete_person_button( $id ); // phpcs:ignore ?></p><?php endif; ?>
 </div>

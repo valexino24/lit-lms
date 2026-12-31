@@ -9,7 +9,7 @@ foreach ( lit_rows( "SELECT * FROM {submissions} WHERE course_id = %d AND user_i
 $u = get_userdata( $e->user_id );
 ?>
 <div class="wrap narrow">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id ) ); ?>">Students</a></p>
+	<?php echo lit_goback( lit_url( 'teach/students/' . $c->id ) ); // phpcs:ignore ?>
 	<h1><?php echo esc_html( lit_name( $e->user_id ) ); ?></h1>
 	<p class="lede"><?php echo esc_html( $c->title . '. ' . $r['done'] . ' of ' . $r['total'] . ' done' . ( null !== $r['average'] ? ', average ' . lit_score( $r['average'] ) : '' ) . '.' ); ?> <?php if ( $u ) : ?><a href="mailto:<?php echo esc_attr( $u->user_email ); ?>"><?php echo esc_html( $u->user_email ); ?></a><?php endif; ?></p>
 	<div class="acts line"><span class="tag <?php echo $e->paused_at ? 'tag-failed' : 'tag-done'; ?>"><?php echo $e->paused_at ? 'Access paused' : 'Has access'; ?></span><?php echo lit_button( 'pause', array( 'enrolment_id' => $e->id ), $e->paused_at ? 'Give access back' : 'Turn off access', 'btn btn-line', $e->paused_at ? '' : 'They will not be able to open this course until you give access back. Their work is kept.' ); // phpcs:ignore ?><small>Last seen: <?php echo esc_html( lit_seen( $e->user_id ) ); ?></small></div>

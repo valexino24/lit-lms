@@ -14,7 +14,7 @@ if ( $m && $m->cert_code ) : ?><a class="btn" href="<?php echo esc_url( lit_url(
 <?php elseif ( $m ) : ?><p><b><?php echo $m->completed_at ? 'You finished this path.' : ( 'upcoming' === $st ? 'It starts ' . esc_html( lit_date( lit_path_start( $p, $m ) ) ) . '.' : ( 'ended' === $st ? 'This path has closed.' : 'Nothing to do right now.' ) ); ?></b><?php echo ! $m->completed_at && 'running' === $st ? ' Your work may still be with your instructor.' : ''; ?></p>
 <?php elseif ( lit_is_staff( $uid ) ) : if ( lit_can_edit_path( $p, $uid ) ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'manage/path/' . $p->id ) ); ?>"><?php echo current_user_can( 'lit_manage' ) ? 'Manage this path' : 'Edit path'; ?></a><?php endif; if ( ! current_user_can( 'lit_manage' ) && in_array( $uid, lit_path_instructors( $p ), true ) ) : ?><a class="btn btn-line" href="<?php echo esc_url( lit_url( 'teach/students' ) ); ?>">My students</a><?php endif; ?>
 <?php elseif ( ! lit_can_join( $p ) ) : ?><p><b><?php echo 'ended' === $st ? 'This learning path has ended.' : 'This learning path is not taking new students.'; ?></b></p>
-<?php elseif ( $uid && 'ask' === lit_join_rule( $p ) && lit_asked_path( $p->id, $uid ) ) : ?><p><b>Enrollment sent.</b> The path opens on your page once an admin or instructor approves it.</p>
+<?php elseif ( $uid && 'ask' === lit_join_rule( $p ) && lit_asked_path( $p->id, $uid ) ) : ?><p><b>Enrollment sent.</b> The path opens on your page once an admin approves it.</p>
 <?php elseif ( 'manual' === lit_join_rule( $p ) ) : ?><p><b>An admin or instructor adds students to this learning path.</b><?php if ( ! $uid && lit_can_signup() ) : ?> <a href="<?php echo esc_url( lit_url( 'register' ) ); ?>">Create an account</a> so they can add you.<?php endif; ?></p>
 <?php elseif ( $uid ) : echo lit_button( 'join_path', array( 'path_id' => $p->id ), 'Enroll in this path', 'btn' ); // phpcs:ignore ?>
 <?php elseif ( lit_can_signup() ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'register', array( 'next' => $here ) ) ); ?>">Enroll in this path</a><p>Have an account? <a href="<?php echo esc_url( lit_url( 'login', array( 'next' => $here ) ) ); ?>">Log in</a></p>
@@ -22,7 +22,7 @@ if ( $m && $m->cert_code ) : ?><a class="btn" href="<?php echo esc_url( lit_url(
 $cta = ob_get_clean();
 ?>
 <div class="cband"><div class="wrap">
-	<div>
+	<div><?php echo lit_goback( lit_url( 'courses' ) ); // phpcs:ignore ?>
 		<p class="by">Learning path</p>
 		<h1><?php echo esc_html( $p->title ); ?></h1>
 		<?php if ( $p->summary ) : ?><p class="lede"><?php echo esc_html( $p->summary ); ?></p><?php endif; ?>

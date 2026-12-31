@@ -402,3 +402,12 @@
 	});
 	$$('textarea[readonly]').forEach(function (t) { t.addEventListener('focus', function () { t.select(); }); });
 }());
+
+/* Go back: to the page you came from on this site, or to the page above when you came from elsewhere or have just saved. */
+document.addEventListener('click', function (e) {
+	var a = e.target.closest && e.target.closest('a[data-back]');
+	if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) { return; }
+	var r = null;
+	try { r = document.referrer ? new URL(document.referrer) : null; } catch (x) { r = null; }
+	if (r && r.origin === location.origin && r.pathname + r.search !== location.pathname + location.search && !/\/(login|register)\b/.test(r.pathname + r.search) && history.length > 1) { e.preventDefault(); history.back(); }
+});

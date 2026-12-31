@@ -20,7 +20,7 @@ $only  = array_filter( $staff, function ( $u ) use ( $list ) { return ! in_array
 		<div><dt>Learning paths</dt><dd><?php echo $x->paths ? implode( '<br>', array_map( function ( $p ) { return '<a href="' . esc_url( lit_url( 'manage/path/' . $p->id ) ) . '#team">' . esc_html( $p->title ) . '</a>'; }, $x->paths ) ) : 'None'; // phpcs:ignore ?></dd></div></dl>
 		<?php if ( $x->courses ) : ?><details class="wset"><summary><?php echo esc_html( lit_plural( count( $x->courses ), 'course' ) ); ?></summary><ul class="plain"><?php foreach ( $x->courses as $c ) : ?><li><a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id ) ); ?>"><?php echo esc_html( $c->title ); ?></a></li><?php endforeach; ?></ul></details>
 		<?php else : ?><p class="pad">Not teaching anything yet. Choose them on a <a href="<?php echo esc_url( lit_url( 'manage/paths' ) ); ?>">learning path</a>.</p><?php endif; ?>
-		<p class="pad"><a href="<?php echo esc_url( lit_url( 'manage/people', array( 'find' => rawurlencode( $u->user_email ) ) ) ); ?>">Login, password and role</a></p>
+		<p class="pad"><a href="<?php echo esc_url( lit_url( 'manage/people', array( 'find' => rawurlencode( $u->user_email ) ) ) ); ?>">Login, password and role</a><br><?php echo lit_delete_person_button( $u->ID ); // phpcs:ignore ?></p>
 	</section><?php endforeach; ?></div>
 	<?php if ( $only ) : ?><h2>Admins</h2><ul class="items list"><?php foreach ( $only as $u ) : ?><li><div><span class="face"><?php echo esc_html( mb_strtoupper( mb_substr( $u->display_name, 0, 1 ) ) ); ?></span><span class="what"><b><?php echo esc_html( $u->display_name ); ?></b><small><?php echo esc_html( $u->user_email ); ?></small></span></div></li><?php endforeach; ?></ul><?php endif; ?>
 </div>

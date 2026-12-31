@@ -379,7 +379,7 @@ function lit_do_join_path() {
 	if ( 'ask' === lit_join_rule( $p ) ) {
 		lit_ask_path( $p->id, $u );
 		lit_notify_staff( 0, 0, 'request', lit_name( $u ) . ' asked to enroll in ' . $p->title, 'Approve or decline this under Requests.', 'teach/requests', 'reqp-' . $p->id . '-' . $u );
-		foreach ( lit_path_instructors( $p ) as $w ) { lit_notify( $w, 'request', lit_name( $u ) . ' asked to enroll in ' . $p->title, 'Approve or decline this under Requests.', 'teach/requests', 'reqp-' . $p->id . '-' . $u ); }
+		foreach ( lit_path_instructors( $p ) as $w ) { lit_notify( $w, 'request', lit_name( $u ) . ' asked to enroll in ' . $p->title, 'An admin will approve or decline this. You can see who is waiting under Requests.', 'teach/requests', 'reqp-' . $p->id . '-' . $u ); }
 		lit_back( 'Enrollment sent. The learning path opens on your page once it is approved.' );
 	}
 	lit_path_enrol( $p, $u );

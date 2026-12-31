@@ -6,7 +6,7 @@ $groups   = lit_rows( 'SELECT g.*, (SELECT COUNT(*) FROM {enrolments} e WHERE e.
 $groups[] = null;
 ?>
 <div class="wrap narrow">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'manage/course/' . $c->id ) ); ?>"><?php echo esc_html( $c->title ); ?></a></p>
+	<?php echo lit_goback( lit_url( 'manage/course/' . $c->id ) ); // phpcs:ignore ?>
 	<h1>Learning groups</h1>
 	<p class="lede">An instructor sees and marks the work of students in their own groups. New students go into the smallest group, and you can move them from the student's page.</p>
 	<?php foreach ( lit_paths_with( $c->id ) as $p ) : ?><p class="flag">Students who take this course through <a href="<?php echo esc_url( lit_url( 'manage/path/' . $p->id ) ); ?>#team"><?php echo esc_html( $p->title ); ?></a> get their instructor from the path.</p><?php endforeach; ?>

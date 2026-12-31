@@ -13,7 +13,7 @@ $load = array_count_values( array_map( 'intval', wp_list_pluck( $who, 'instructo
 $free = $team ? array_filter( $who, function ( $m ) { return ! $m->instructor_id; } ) : array();
 ?>
 <div class="wrap">
-	<p class="crumb"><a href="<?php echo esc_url( lit_url( $admin ? 'manage/paths' : 'teach/editing' ) ); ?>"><?php echo $admin ? 'Learning paths' : 'Editing'; ?></a></p>
+	<?php echo lit_goback( lit_url( $admin ? 'manage/paths' : 'teach/editing' ) ); // phpcs:ignore ?>
 	<div class="headrow"><h1><?php echo esc_html( $p->title ); ?></h1><div class="acts"><?php echo ! $admin ? '' : ( $live ? lit_button( 'publish_path', array( 'path_id' => $p->id, 'to' => 'draft' ), 'Unpublish', 'btn btn-line', 'New students will not be able to see it. Students already on it keep their place.' ) : lit_button( 'publish_path', array( 'path_id' => $p->id, 'to' => 'published' ), 'Publish', 'btn' ) ); // phpcs:ignore ?></div></div>
 	<p class="lede"><?php echo $live ? 'Published.' : 'Draft. Students cannot see it yet.'; ?> <a href="<?php echo esc_url( lit_url( 'paths/' . $p->slug ) ); ?>">See the page</a></p>
 	<div class="build">
@@ -36,6 +36,7 @@ $free = $team ? array_filter( $who, function ( $m ) { return ! $m->instructor_id
 			</form>
 		</section>
 		<?php $kind = 'path'; $ref = $p; require LIT_DIR . 'views/part-editors.php'; ?>
+		<?php lit_pending( 'path-' . $p->id ); ?>
 		<section class="bweek" id="students"><header><div><h2>Students</h2><p><?php echo esc_html( lit_plural( count( $who ), 'student' ) ); ?></p></div></header>
 			<?php if ( $free ) : ?><form method="post" class="stack pad"><?php echo lit_nonce( 'path_assign' ); // phpcs:ignore ?><input type="hidden" name="path_id" value="<?php echo (int) $p->id; ?>"><fieldset><legend><?php echo esc_html( lit_plural( count( $free ), 'student' ) ); ?> without an instructor</legend><?php foreach ( $free as $m ) : ?><label class="tick"><input type="checkbox" name="members[]" value="<?php echo (int) $m->id; ?>"> <span><?php echo esc_html( lit_name( $m->user_id ) ); ?></span></label><?php endforeach; ?></fieldset><div class="bar"><label>Give the ticked students to<select name="instructor_id"><?php foreach ( $team as $t ) : ?><option value="<?php echo (int) $t; ?>"><?php echo esc_html( lit_name( $t ) ); ?></option><?php endforeach; ?></select></label><button class="btn">Assign</button></div></form><?php endif; ?>
 			<ul class="items"><?php foreach ( $who as $m ) : $g = lit_path_progress( $p, $m ); ?>

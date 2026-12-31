@@ -10,7 +10,7 @@ $back  = lit_url( 'manage/course/' . $c->id );
 $tried = $i && $quiz ? (int) lit_val( 'SELECT COUNT(DISTINCT user_id) FROM {submissions} WHERE item_id = %d', $i->id ) : 0;
 ?>
 <div class="wrap narrow">
-	<p class="crumb"><a href="<?php echo esc_url( $back . '#week-' . $w->id ); ?>"><?php echo esc_html( $c->title ); ?></a>, week <?php echo (int) lit_week_no( $w ); ?></p>
+	<?php echo lit_goback( $back . '#week-' . $w->id ); // phpcs:ignore ?>
 	<h1><?php echo $i ? 'Edit ' . esc_html( $word ) : esc_html( $GLOBALS['lit_page']['title'] ); ?></h1>
 	<form method="post" class="stack" id="itemform"><?php echo lit_nonce( 'save_item' ); // phpcs:ignore ?>
 		<input type="hidden" name="item_id" value="<?php echo $i ? (int) $i->id : 0; ?>"><input type="hidden" name="week_id" value="<?php echo (int) $w->id; ?>"><input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>">

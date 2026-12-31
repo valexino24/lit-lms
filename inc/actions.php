@@ -601,7 +601,7 @@ function lit_do_group_add() {
 }
 
 function lit_do_add_student() {
-	lit_need( 'lit_teach' );
+	lit_need( 'lit_manage' );
 	$c = lit_row( 'courses', (int) lit_in( 'course_id' ) );
 	if ( $c && ! lit_can_preview( $c, get_current_user_id() ) ) { lit_stop( 'You do not teach a group on that course.', 403 ); }
 	$u = get_user_by( 'email', sanitize_email( lit_in( 'email' ) ) );
@@ -684,6 +684,31 @@ function lit_do_set_role() {
 	lit_back( $u->display_name . ' is now: ' . lit_lit_roles()[ $role ] . '.' );
 }
 
+/** Admins only. Removes the account and everything tied to it, so the same email can sign up again. */
+function lit_do_delete_person() {
+	lit_need( 'lit_manage' );
+	$id = (int) lit_in( 'user_id' );
+	$me = get_current_user_id();
+	if ( $id === $me ) { lit_back( 'You cannot delete your own account.', 'bad' ); }
+	if ( ! lit_can_edit_person( $id ) || ! user_can( $id, 'lit_learn' ) && ! user_can( $id, 'lit_teach' ) ) { lit_back( 'That account is managed in WordPress.', 'bad' ); }
+	$name  = lit_name( $id );
+	$email = get_userdata( $id )->user_email;
+	$staff = lit_is_staff( $id );
+	$GLOBALS['lit_keep_replies'] = $staff;
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	// Pictures an instructor uploaded pass to this admin, or WordPress would delete them from the courses.
+	if ( ! wp_delete_user( $id, $me ) ) { lit_back( 'The account could not be deleted. Please try again.', 'bad' ); }
+	lit_flash( $name . '’s account is deleted. ' . $email . ' can be used to sign up again.' );
+	lit_go( lit_url( $staff ? 'manage/instructors' : 'students' ) );
+}
+
+/** The button for it. */
+function lit_delete_person_button( $id ) {
+	if ( ! current_user_can( 'lit_manage' ) || get_current_user_id() === (int) $id || ! lit_can_edit_person( $id ) ) { return ''; }
+	$n = lit_name( $id );
+	return lit_button( 'delete_person', array( 'user_id' => $id ), 'Delete account', 'btn-link danger', lit_is_staff( $id ) ? 'This deletes ' . $n . '’s account and cannot be undone. Their students, courses and answers stay, and you will need to choose another instructor. They can be added again with the same email.' : 'This deletes ' . $n . '’s account, progress, work and certificates, and cannot be undone. They can sign up again with the same email.' );
+}
+
 function lit_do_new_password() {
 	lit_need( 'lit_manage' );
 	$id = (int) lit_in( 'user_id' );
@@ -719,19 +744,29 @@ function lit_do_add_people() {
 
 /* ---------- Requests (admins and instructors) ---------- */
 
+/** "path-1" or "course-3", as array( kind, id ). */
+function lit_one() { return preg_match( '/^(path|course)-(\d+)$/', (string) lit_in( 'one' ), $m ) ? array( $m[1], (int) $m[2] ) : null; }
+
 function lit_do_approve() {
-	lit_need( 'lit_teach' );
-	$id = (int) lit_in( 'user_id' );
-	if ( lit_unverified( $id ) && ! current_user_can( 'lit_manage' ) ) { lit_back( 'They have not confirmed their email yet. An admin can approve them anyway.', 'bad' ); }
-	$r  = lit_approve( $id, (array) lit_in( 'courses', array() ), get_current_user_id(), (array) lit_in( 'paths', array() ) );
+	lit_need( 'lit_manage' );
+	$id  = (int) lit_in( 'user_id' );
+	$one = lit_one();
+	$r   = $one ? lit_approve( $id, 'course' === $one[0] ? array( $one[1] ) : array(), get_current_user_id(), 'path' === $one[0] ? array( $one[1] ) : array() ) : lit_approve( $id, (array) lit_in( 'courses', array() ), get_current_user_id(), (array) lit_in( 'paths', array() ) );
 	if ( is_wp_error( $r ) ) { lit_back( $r->get_error_message(), 'bad' ); }
 	lit_back( lit_name( $id ) . ' is approved and can start learning.' );
 }
 
 function lit_do_decline() {
-	lit_need( 'lit_teach' );
+	lit_need( 'lit_manage' );
 	$id   = (int) lit_in( 'user_id' );
 	$name = lit_name( $id );
+	$one  = lit_one();
+	if ( $one ) {
+		$x = lit_row( 'path' === $one[0] ? 'paths' : 'courses', $one[1] );
+		$n = 'path' === $one[0] ? lit_delete( 'path_members', array( 'user_id' => $id, 'path_id' => $one[1], 'joined_at' => 0 ) ) : lit_delete( 'requests', array( 'user_id' => $id, 'course_id' => $one[1] ) );
+		if ( $x && $n ) { lit_notify( $id, 'request', 'Your request for ' . $x->title, 'Your place on ' . $x->title . ' was not approved this time. You can look through the other courses, or write to us if you have a question.', 'courses', 'no-' . $one[0] . $one[1] . '-' . $id . '-' . time() ); }
+		lit_back( $n ? 'Declined ' . $name . ' for ' . $x->title . '.' : 'That request is already gone.', $n ? 'ok' : 'bad' );
+	}
 	foreach ( lit_assignable( get_current_user_id() ) as $c ) { lit_delete( 'requests', array( 'user_id' => $id, 'course_id' => $c->id ) ); }
 	if ( current_user_can( 'lit_manage' ) ) { lit_delete( 'path_members', array( 'user_id' => $id, 'joined_at' => 0 ) ); }
 	if ( current_user_can( 'lit_manage' ) && get_user_meta( $id, 'lit_waiting', true ) && lit_can_edit_person( $id ) && ! lit_val( 'SELECT COUNT(*) FROM {enrolments} WHERE user_id = %d', $id ) ) {

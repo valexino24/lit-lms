@@ -5,7 +5,7 @@ $all = current_user_can( 'lit_manage' );
 $r   = lit_course_report( $c, get_current_user_id() );
 $n   = count( $r['students'] );
 ?>
-<div class="wrap"><p class="crumb"><a href="<?php echo esc_url( lit_url( $all ? 'manage/course/' . $c->id : 'teach/students/' . $c->id ) ); ?>"><?php echo esc_html( $c->title ); ?></a></p>
+<div class="wrap"><?php echo lit_goback( lit_url( $all ? 'manage/course/' . $c->id : 'teach/students/' . $c->id ) ); // phpcs:ignore ?>
 	<div class="headrow"><h1>Report</h1><?php if ( $all ) : ?><a class="btn btn-line" href="<?php echo esc_url( lit_url( 'manage/results/' . $c->id ) ); ?>">Download results</a><?php endif; ?></div>
 	<div class="todo"><div><b><?php echo (int) $n; ?></b><span><?php echo 1 === $n ? 'student' : 'students'; ?></span></div><div><b><?php echo (int) $r['finished']; ?></b><span>finished</span></div><div><b><?php echo null === $r['average'] ? '0' : esc_html( lit_score( $r['average'] ) ); ?></b><span>average score</span></div><div><b><?php echo (int) $r['risk']; ?></b><span>falling behind</span></div></div>
 	<?php if ( $r['risk'] && $all ) : ?><p><a href="<?php echo esc_url( lit_url( 'teach/message', array( 'to' => 'behind-' . $c->id ) ) ); ?>">Write to everyone with work left to do</a></p><?php endif; ?>

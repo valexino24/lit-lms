@@ -31,6 +31,7 @@ if ( ! $c ) :
 		</form><?php endif; ?>
 	</details>
 	<?php endif; ?>
+	<?php lit_pending(); ?>
 	<?php foreach ( $paths as $p ) :
 		$who  = lit_rows( 'SELECT * FROM {path_members} WHERE path_id = %d AND joined_at > 0 AND ' . ( $all ? '%d > 0' : 'instructor_id = %d' ) . ' ORDER BY joined_at', $p->id, $uid );
 		$team = array_map( 'lit_name', lit_path_instructors( $p ) );
@@ -52,9 +53,10 @@ if ( ! $c ) :
 	$items = lit_items( $c->id );
 	$rows  = lit_rows( 'SELECT e.*, g.name AS group_name, g.instructor_id AS teacher FROM {enrolments} e LEFT JOIN {groups} g ON g.id = e.group_id WHERE e.course_id = %d AND ' . ( $all ? '%d > 0' : 'g.instructor_id = %d' ) . ' ORDER BY g.name, e.id', $c->id, $uid );
 ?>
-<div class="wrap"><p class="crumb"><a href="<?php echo esc_url( lit_url( $all ? 'manage/course/' . $c->id : 'teach/students' ) ); ?>"><?php echo $all ? esc_html( $c->title ) : 'Learning groups'; ?></a></p>
+<div class="wrap"><?php echo lit_goback( lit_url( $all ? 'manage/course/' . $c->id : 'teach/students' ) ); // phpcs:ignore ?>
 	<h1>Students</h1>
 	<p class="lede"><?php echo esc_html( $c->title . ', ' . lit_plural( count( $rows ), 'student' ) ); ?>. <a href="<?php echo esc_url( lit_url( 'learn/' . $c->slug ) ); ?>">See the course material</a>, <a href="<?php echo esc_url( lit_url( 'teach/report/' . $c->id ) ); ?>">report</a><?php if ( $all ) : ?>, <a href="<?php echo esc_url( lit_url( 'manage/results/' . $c->id ) ); ?>">download results</a><?php endif; ?></p>
+	<?php lit_pending( 'course-' . $c->id ); ?>
 	<ul class="items list people">
 	<?php foreach ( $rows as $e ) : $r = lit_report( $c->id, $e->user_id, $items ); $need = count( array_keys( $r['status'], 'waiting', true ) ); ?>
 		<li><a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id . '/' . $e->user_id ) ); ?>">
@@ -66,6 +68,6 @@ if ( ! $c ) :
 	<?php endforeach; ?>
 	</ul>
 	<?php if ( ! $rows ) : ?><?php echo lit_empty( 'students', 'No students on this course yet', $all ? 'Add someone by email below, or approve the people who asked to join.' : 'Students appear here once they are added to your group.', $all ? array( 'See requests' => 'teach/requests' ) : array(), true ); // phpcs:ignore ?><?php endif; ?>
-	<form method="post" class="bar"><?php echo lit_nonce( 'add_student' ); // phpcs:ignore ?><input type="hidden" name="course_id" value="<?php echo (int) $c->id; ?>"><label>Add someone by email<input type="email" name="email" required></label><button class="btn">Add to course</button></form>
+	<?php if ( $all ) : ?><form method="post" class="bar"><?php echo lit_nonce( 'add_student' ); // phpcs:ignore ?><input type="hidden" name="course_id" value="<?php echo (int) $c->id; ?>"><label>Add someone by email<input type="email" name="email" required></label><button class="btn">Add to course</button></form><?php endif; ?>
 </div>
 <?php endif; ?>

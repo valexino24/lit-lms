@@ -76,7 +76,7 @@ function lit_notify_staff( $course_id, $student_id, $kind, $subject, $body, $pat
 	$t = $student_id ? (int) lit_val( 'SELECT g.instructor_id FROM {enrolments} e JOIN {groups} g ON g.id = e.group_id WHERE e.course_id = %d AND e.user_id = %d', $course_id, $student_id ) : 0;
 	$to = $t ? array( $t ) : get_users( array( 'capability' => 'lit_manage', 'fields' => 'ID', 'number' => 20 ) );
 	if ( ! $student_id && $course_id ) { foreach ( lit_rows( 'SELECT DISTINCT instructor_id FROM {groups} WHERE course_id = %d AND path_id = 0 AND instructor_id > 0', $course_id ) as $g ) { $to[] = $g->instructor_id; } }
-	foreach ( array_unique( array_map( 'intval', $to ) ) as $id ) { lit_notify( $id, $kind, $subject, $body, $path, $once ); }
+	foreach ( array_unique( array_map( 'intval', $to ) ) as $id ) { lit_notify( $id, $kind, $subject, 'request' === $kind && ! user_can( $id, 'lit_manage' ) ? str_replace( 'Approve or decline this under Requests.', 'An admin will approve or decline this. You can see who is waiting under Requests.', $body ) : $body, $path, $once ); }
 }
 
 /* ---------- The regular job ---------- */
