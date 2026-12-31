@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LIT Learning Platform
  * Description: Leadership in Training: courses that open week by week, with student, instructor and admin areas.
- * Version: 3.7.0
+ * Version: 3.8.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Leadership in Training
@@ -11,12 +11,12 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'LIT_VERSION', '3.7.0' );
+define( 'LIT_VERSION', '3.8.0' );
 define( 'LIT_FILE', __FILE__ );
 define( 'LIT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LIT_URL', plugin_dir_url( __FILE__ ) );
 
-foreach ( array( 'db', 'helpers', 'guard', 'access', 'paths', 'questions', 'content', 'approval', 'notify', 'site', 'extras', 'people', 'actions', 'router', 'mcp', 'updates', 'demo', 'wpadmin' ) as $lit_part ) {
+foreach ( array( 'db', 'helpers', 'guard', 'access', 'paths', 'questions', 'content', 'approval', 'notify', 'site', 'extras', 'qr', 'people', 'actions', 'router', 'mcp', 'updates', 'demo', 'wpadmin' ) as $lit_part ) {
 	require_once LIT_DIR . 'inc/' . $lit_part . '.php';
 }
 

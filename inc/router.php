@@ -46,12 +46,18 @@ function lit_route( $path ) {
 		return;
 	}
 	if ( 'certificate' === $page ) {
-		$e = isset( $p[1] ) && preg_match( '/^[A-Z0-9]{12}$/', $p[1] ) && ! lit_too_many( 'cert', 60, 10 ) ? lit_rows( 'SELECT * FROM {path_members} WHERE cert_code = %s AND completed_at > 0', $p[1] ) : null;
-		$c = $e ? lit_row( 'paths', $e[0]->path_id ) : null;
-		// Courses gave certificates of their own before version 3.4. Those stay valid.
-		if ( array() === $e ) { $e = lit_rows( 'SELECT * FROM {enrolments} WHERE cert_code = %s AND completed_at > 0', $p[1] ); $c = $e ? lit_row( 'courses', $e[0]->course_id ) : null; }
-		if ( ! $c || ! get_userdata( $e[0]->user_id ) ) { lit_stop( 'There is no certificate with that number.', 404 ); }
-		lit_view( 'certificate', array( 'e' => $e[0], 'c' => $c ) );
+		$x = lit_too_many( 'cert', 120, 10 ) ? null : lit_find_certificate( $p[1] ?? '' );
+		if ( ! $x ) { lit_stop( 'There is no certificate with that number.', 404 ); }
+		lit_view( 'certificate', $x );
+		return;
+	}
+	if ( 'verify' === $page ) {
+		// Where the QR code on a certificate leads.
+		$code = strtoupper( trim( $p[1] ?? ( isset( $_GET['number'] ) && is_string( $_GET['number'] ) ? sanitize_text_field( wp_unslash( $_GET['number'] ) ) : '' ) ) ); // phpcs:ignore
+		$busy = '' !== $code && lit_too_many( 'cert', 120, 10 );
+		$x    = '' === $code || $busy ? null : lit_find_certificate( $code );
+		if ( $busy ) { status_header( 429 ); } elseif ( '' !== $code && ! $x && 'SAMPLE' !== $code ) { status_header( 404 ); }
+		lit_view( 'verify-certificate', array( 'code' => $code, 'busy' => $busy, 'found' => $x ) );
 		return;
 	}
 	if ( 'mail-off' === $page ) {

@@ -112,3 +112,13 @@ function lit_certificates( $find = '' ) {
 	usort( $rows, function ( $a, $b ) { return $b->completed_at <=> $a->completed_at; } );
 	return $rows;
 }
+
+/** The certificate with this number: its holder's place (e) and its path or course (c), or null. */
+function lit_find_certificate( $code ) {
+	if ( ! is_string( $code ) || ! preg_match( '/^[A-Z0-9]{12}$/', $code ) ) { return null; }
+	$e = lit_rows( 'SELECT * FROM {path_members} WHERE cert_code = %s AND completed_at > 0', $code );
+	$c = $e ? lit_row( 'paths', $e[0]->path_id ) : null;
+	// Courses gave certificates of their own before version 3.4. Those stay valid.
+	if ( ! $e ) { $e = lit_rows( 'SELECT * FROM {enrolments} WHERE cert_code = %s AND completed_at > 0', $code ); $c = $e ? lit_row( 'courses', $e[0]->course_id ) : null; }
+	return $c && get_userdata( $e[0]->user_id ) ? array( 'e' => $e[0], 'c' => $c ) : null;
+}

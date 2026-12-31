@@ -64,3 +64,6 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 - **Students** (`/students`, `/students/{id}`), **Instructors** (`/manage/instructors`) and **Certificates** (`/manage/certificates`). The sums are in `inc/people.php`: missed means the time to hand in has passed, late means a later week has opened. Instructors see only their own students.
 - Certificate words, signature and logos are settings, edited with a live preview; `views/part-certificate.php` is the certificate itself.
 - Email goes out from `from_email`, or hello@ the site's domain, with the same envelope sender (so SPF and DKIM line up), a plain text copy and one-click unsubscribe.
+
+## Added in 3.8
+- Each certificate carries a QR code (`inc/qr.php`, no outside service) that opens `/verify/{number}`, which says whether it is genuine. `sign_text` is the signature in the handwriting font, used when no signature picture is uploaded.

@@ -11,6 +11,7 @@ function lit_default_settings() {
 		'signer'       => 'Pastor Austin Oarhe',
 		'signer_role'  => 'Lead Pastor, Spiritbreed Ministry',
 		'signature'    => '',
+		'sign_text'    => 'Austin Oarhe', // Written in the handwriting font when there is no picture of a signature.
 		'cert_title'   => 'Certificate',
 		'cert_kind'    => 'of completion',
 		'cert_intro'   => 'This is to certify that',

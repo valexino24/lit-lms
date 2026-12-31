@@ -750,6 +750,7 @@ function lit_change_settings( $d, $via = 'site', $by = 0 ) {
 	foreach ( array( 'name', 'short', 'email', 'phone', 'signer', 'signer_role' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = mb_substr( sanitize_text_field( $d[ $k ] ), 0, 120 ); } }
 	foreach ( array( 'name', 'short' ) as $k ) { if ( '' === $s[ $k ] ) { $s[ $k ] = lit_default_settings()[ $k ]; } }
 	foreach ( array( 'cert_title' => 24, 'cert_kind' => 34, 'cert_intro' => 80, 'cert_seal' => 34 ) as $k => $n ) { if ( isset( $d[ $k ] ) ) { $v = mb_substr( trim( sanitize_text_field( $d[ $k ] ) ), 0, $n ); $s[ $k ] = '' === $v ? lit_default_settings()[ $k ] : $v; } }
+	if ( isset( $d['sign_text'] ) ) { $s['sign_text'] = mb_substr( trim( sanitize_text_field( $d['sign_text'] ) ), 0, 40 ); }
 	if ( isset( $d['from_email'] ) ) { $v = strtolower( sanitize_email( $d['from_email'] ) ); $s['from_email'] = is_email( $v ) ? $v : ''; }
 	if ( isset( $d['primary'] ) ) { $v = sanitize_hex_color( $d['primary'] ); if ( $v && 7 === strlen( $v ) ) { $s['primary'] = strtoupper( $v ); } }
 	if ( isset( $d['access'] ) ) { $s['access'] = lit_pick( $d['access'], array( 'approval', 'private', 'open', 'manual' ), $s['access'] ); }
@@ -791,7 +792,7 @@ function lit_do_save_cert() {
 	lit_need( 'lit_manage' );
 	$d   = array();
 	$bad = '';
-	foreach ( array( 'cert_title', 'cert_kind', 'cert_intro', 'cert_seal', 'signer', 'signer_role' ) as $k ) { $d[ $k ] = lit_in( $k ); }
+	foreach ( array( 'cert_title', 'cert_kind', 'cert_intro', 'cert_seal', 'signer', 'signer_role', 'sign_text' ) as $k ) { $d[ $k ] = lit_in( $k ); }
 	foreach ( array( 'signature', 'partner_logo' ) as $k ) {
 		if ( lit_in( 'clear_' . $k ) ) { $d[ $k ] = ''; }
 		$one = lit_picture( $k );

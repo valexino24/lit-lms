@@ -208,9 +208,11 @@ summary::-webkit-details-marker{display:none}
 .cert-s .sig img{max-height:calc(185*var(--u));max-width:100%;mix-blend-mode:multiply}
 .cert-s b{font:400 calc(54*var(--u))/1.3 "LIT Slab",serif;letter-spacing:.04em;color:#7A1230}
 .cert-s>span:last-child{font-size:calc(48*var(--u));line-height:1.4;letter-spacing:.04em}
-.cert .cert-c{top:calc(2585*var(--u));font-size:calc(31*var(--u));line-height:1.3;letter-spacing:.03em}
+.cert-s .sig i{font:400 calc(var(--n,165)*var(--u))/1 "LIT Name","LIT Name 2",cursive;color:#1F1B1D;white-space:nowrap;transform:translateY(calc(18*var(--u)))}
+.cert-in .cert-q{left:calc(1655*var(--u));top:calc(2655*var(--u));width:calc(290*var(--u));display:grid;justify-items:center;gap:calc(4*var(--u));font-size:calc(38*var(--u));line-height:1.3;letter-spacing:.03em}
+.cert-q .qr{display:block;width:calc(290*var(--u));height:calc(290*var(--u))}
 .cert-in .cert-seal{left:calc(1072*var(--u));top:calc(2831*var(--u));width:calc(400*var(--u));height:calc(400*var(--u))}
-.cert-seal text{font:400 41px "LIT Seal",monospace;fill:#1d1406}
+.cert-seal text{font:400 39px "LIT Seal",monospace;fill:#1d1406;text-transform:uppercase}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff;margin:0!important;padding:0!important}.top,.foot,.noprint,.skip,.flashbox{display:none!important}#main,.certwrap{padding:0!important;margin:0!important;max-width:none!important}.cert{border:0;max-width:none;width:210mm;margin:0}.cert-in{width:210mm;height:296.8mm;aspect-ratio:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}
 
 /* Course page */
@@ -740,3 +742,15 @@ main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}
 @media (min-width:64rem){.certedit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.certshow{position:sticky;top:calc(var(--top) + 1.5rem)}}
 @media (max-width:47.99rem){.slist li>a{flex-wrap:wrap}.slist .what{flex:1 1 calc(100% - 4rem)}.slist .prog,.lgroup .prog{flex:1 1 8rem}.lgroup .items a:has(.prog){flex-wrap:wrap}.lgroup .items a:has(.prog) .what{flex:1 0 100%}.icard header{flex-wrap:wrap}}
 @media (max-width:47.99rem){.todo:has(>:nth-child(3)){grid-template-columns:1fr 1fr}.todo>*{flex-wrap:wrap;gap:.2rem .6rem;padding:.85rem 1rem}}
+
+/* Checking a certificate */
+.vwrap{padding-block:2.5rem 4rem}
+.verdict{padding:clamp(1.25rem,4vw,2rem);border-top:5px solid var(--field)}
+.verdict.good{border-top-color:var(--ok)}.verdict.bad{border-top-color:#B3261E}
+.verdict h1{margin:0 0 .35rem;font-size:clamp(1.5rem,1.2rem + 1.4vw,2.1rem)}.verdict p{margin:.25rem 0}
+.vtop{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem}
+.vmark{flex:none;display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:50%;background:var(--ok);color:#fff;font-weight:700;font-size:1.6rem}.vmark .ic{width:1.8rem;height:1.8rem}
+.bad .vmark{background:#B3261E}
+.verdict .rows small{display:block;color:var(--soft)}.verdict .vnote{margin:1rem 0;color:var(--soft)}
+@media (max-width:30rem){.vtop{flex-direction:column}}
+.good .vmark{background:none;color:var(--ok)}.good .vmark .ic{width:3.25rem;height:3.25rem}
