@@ -59,3 +59,8 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 - **Learning groups** (`views/teach-students.php`): each path once with its courses under it; groups made on single courses are gathered by name. Path groups are named after the path alone.
 - **How students join**: `lit_join_rule( $path )` returns self, ask or manual. The `access` setting gained `manual`; `paths.joining` is approve (follow the setting), ask, auto, everyone or manual.
 - **Questions** (`views/questions.php`, `views/part-thread.php`): the questions under lessons, gathered by course and lesson. Staff answer and delete here, students see replies; `lit_q_seen` marks what a student has read. A student writing back reopens the question. Broadcast messages are for admins only.
+
+## Added in 3.7
+- **Students** (`/students`, `/students/{id}`), **Instructors** (`/manage/instructors`) and **Certificates** (`/manage/certificates`). The sums are in `inc/people.php`: missed means the time to hand in has passed, late means a later week has opened. Instructors see only their own students.
+- Certificate words, signature and logos are settings, edited with a live preview; `views/part-certificate.php` is the certificate itself.
+- Email goes out from `from_email`, or hello@ the site's domain, with the same envelope sender (so SPF and DKIM line up), a plain text copy and one-click unsubscribe.

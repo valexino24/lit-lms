@@ -749,6 +749,8 @@ function lit_change_settings( $d, $via = 'site', $by = 0 ) {
 	$old = $s;
 	foreach ( array( 'name', 'short', 'email', 'phone', 'signer', 'signer_role' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = mb_substr( sanitize_text_field( $d[ $k ] ), 0, 120 ); } }
 	foreach ( array( 'name', 'short' ) as $k ) { if ( '' === $s[ $k ] ) { $s[ $k ] = lit_default_settings()[ $k ]; } }
+	foreach ( array( 'cert_title' => 24, 'cert_kind' => 34, 'cert_intro' => 80, 'cert_seal' => 34 ) as $k => $n ) { if ( isset( $d[ $k ] ) ) { $v = mb_substr( trim( sanitize_text_field( $d[ $k ] ) ), 0, $n ); $s[ $k ] = '' === $v ? lit_default_settings()[ $k ] : $v; } }
+	if ( isset( $d['from_email'] ) ) { $v = strtolower( sanitize_email( $d['from_email'] ) ); $s['from_email'] = is_email( $v ) ? $v : ''; }
 	if ( isset( $d['primary'] ) ) { $v = sanitize_hex_color( $d['primary'] ); if ( $v && 7 === strlen( $v ) ) { $s['primary'] = strtoupper( $v ); } }
 	if ( isset( $d['access'] ) ) { $s['access'] = lit_pick( $d['access'], array( 'approval', 'private', 'open', 'manual' ), $s['access'] ); }
 	if ( isset( $d['email_rule'] ) ) { $s['email_rule'] = lit_pick( $d['email_rule'], array( 'gmail', 'gmail_work', 'any' ), $s['email_rule'] ); }
@@ -773,9 +775,9 @@ function lit_picture( $field ) {
 function lit_do_save_settings() {
 	lit_need( 'lit_manage' );
 	$d = array( 'home' => (bool) lit_in( 'home' ), 'verify' => (bool) lit_in( 'verify' ) );
-	foreach ( array( 'name', 'short', 'email', 'phone', 'primary', 'access', 'email_rule', 'mail_rate', 'signer', 'signer_role' ) as $k ) { $d[ $k ] = lit_in( $k ); }
+	foreach ( array( 'name', 'short', 'email', 'phone', 'primary', 'access', 'email_rule', 'mail_rate', 'from_email' ) as $k ) { $d[ $k ] = lit_in( $k ); }
 	$new = '';
-	foreach ( array( 'logo', 'signature', 'partner_logo' ) as $k ) {
+	foreach ( array( 'logo' ) as $k ) {
 		if ( lit_in( 'clear_' . $k ) ) { $d[ $k ] = ''; }
 		$one = lit_picture( $k );
 		if ( is_wp_error( $one ) ) { $new = $one; } elseif ( $one ) { $d[ $k ] = $one; }
@@ -784,11 +786,27 @@ function lit_do_save_settings() {
 	lit_back( 'Settings saved.' . ( is_wp_error( $new ) ? ' ' . $new->get_error_message() : '' ), is_wp_error( $new ) ? 'bad' : 'ok' );
 }
 
+/** The words, signature and logos on every certificate, and what each path's own certificate says. */
+function lit_do_save_cert() {
+	lit_need( 'lit_manage' );
+	$d   = array();
+	$bad = '';
+	foreach ( array( 'cert_title', 'cert_kind', 'cert_intro', 'cert_seal', 'signer', 'signer_role' ) as $k ) { $d[ $k ] = lit_in( $k ); }
+	foreach ( array( 'signature', 'partner_logo' ) as $k ) {
+		if ( lit_in( 'clear_' . $k ) ) { $d[ $k ] = ''; }
+		$one = lit_picture( $k );
+		if ( is_wp_error( $one ) ) { $bad = $one->get_error_message(); } elseif ( $one ) { $d[ $k ] = $one; }
+	}
+	lit_change_settings( $d );
+	foreach ( (array) lit_in( 'cert_text', array() ) as $id => $t ) { $p = lit_row( 'paths', (int) $id ); if ( $p && trim( (string) $t ) !== $p->cert_text ) { lit_save_path( array( 'cert_text' => (string) $t ), $p->id ); } }
+	lit_back( $bad ? 'The words were saved. ' . $bad : 'Certificate saved. Every certificate now looks like this, including ones already given.', $bad ? 'bad' : 'ok' );
+}
+
 function lit_do_test_mail() {
 	lit_need( 'lit_manage' );
 	$u  = wp_get_current_user();
-	$ok = lit_mail_now( $u, 'Test from ' . lit_settings( 'name' ), 'If you can read this, your website can send email.', lit_url( 'manage' ) );
-	lit_back( $ok ? 'Sent to ' . $u->user_email . '. If it does not arrive in five minutes, look in spam, then see the note about sending email below.' : 'Your hosting refused to send the email. See the note about sending email below.', $ok ? 'ok' : 'bad', 'email' );
+	$ok = lit_mail_now( $u, 'Test from ' . lit_settings( 'name' ), "This is how emails from your website look.\n\nIf it landed in spam, open it and press “Not spam”. That teaches Gmail to trust the address.", lit_url( 'manage' ) );
+	lit_back( $ok ? 'Sent to ' . $u->user_email . '. If it does not arrive in five minutes, look in spam.' : 'Your hosting refused to send the email. See the note about sending email below.', $ok ? 'ok' : 'bad', 'email' );
 }
 
 /** Save the sections, menu, footer, styling or wording from the page editor. */

@@ -5,24 +5,49 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/** The address emails come from: the one in Settings, or hello@ the website's own domain. */
+function lit_from_email() {
+	$v = lit_settings( 'from_email' );
+	if ( is_email( $v ) ) { return $v; }
+	$v = 'hello@' . preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	return is_email( $v ) ? $v : '';
+}
+
 /** Send one email straight away. */
 function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = false ) {
 	if ( ! $user || preg_match( '/@example\.(com|test|org)$/', $user->user_email ) && ! defined( 'LIT_TEST_MAIL' ) ) { return true; } // Demo accounts.
 	$s    = lit_settings();
 	$off  = $optional ? lit_url( 'mail-off', array( 'u' => $user->ID, 'k' => lit_mail_key( $user->ID ) ) ) : '';
-	$html = '<div style="background:#F6F5F6;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1F1B1D"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E3DFE1;border-radius:10px;padding:28px">'
-		. '<p style="margin:0 0 20px;font-weight:bold;color:' . esc_attr( $s['primary'] ) . '">' . esc_html( $s['name'] ) . '</p><div style="font-size:16px;line-height:1.55">' . wpautop( make_clickable( esc_html( $body ) ) ) . '</div>'
-		. ( $url ? '<p style="margin:24px 0 0"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:' . esc_attr( $s['primary'] ) . ';color:#fff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:99px">Open</a></p>' : '' ) . '</div>'
-		. ( $off ? '<p style="max-width:560px;margin:14px auto 0;font-size:13px;color:#635C5F;text-align:center">You get this because you are a student. <a href="' . esc_url( $off ) . '" style="color:#635C5F">Stop reminder and message emails</a></p>' : '' ) . '</div>';
+	$home = home_url( '/' );
+	$logo = $s['logo'] ? $s['logo'] : LIT_URL . 'assets/email-logo.png';
+	$c    = esc_attr( $s['primary'] );
+	$html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' . esc_html( $subject ) . '</title></head><body style="margin:0;background:#F6F5F6">'
+		. '<div style="display:none;max-height:0;overflow:hidden">' . esc_html( mb_substr( preg_replace( '/\s+/', ' ', $body ), 0, 110 ) ) . '</div>'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F5F6"><tr><td align="center" style="padding:28px 12px">'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Arial,Helvetica,sans-serif;color:#1F1B1D;text-align:left">'
+		. '<tr><td style="padding:0 4px 18px"><a href="' . esc_url( $home ) . '"><img src="' . esc_url( $logo ) . '" height="44" alt="' . esc_attr( $s['name'] ) . '" style="display:block;border:0;height:44px;width:auto;color:' . $c . ';font-weight:bold;font-size:20px"></a></td></tr>'
+		. '<tr><td style="background:#ffffff;border:1px solid #E3DFE1;border-top:4px solid ' . $c . ';border-radius:10px;padding:28px"><h1 style="margin:0 0 14px;font-size:21px;line-height:1.3">' . esc_html( $subject ) . '</h1><div style="font-size:16px;line-height:1.6">' . wpautop( make_clickable( esc_html( $body ) ) ) . '</div>'
+		. ( $url ? '<p style="margin:24px 0 0"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:' . $c . ';color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:99px">Open in ' . esc_html( $s['short'] ) . '</a></p>' : '' ) . '</td></tr>'
+		. '<tr><td align="center" style="padding:20px 8px 0;font-size:13px;line-height:1.6;color:#635C5F"><b style="color:#1F1B1D">' . esc_html( $s['name'] ) . '</b><br>Powered and sponsored by Spiritbreed Ministry<br><a href="' . esc_url( $home ) . '" style="color:#635C5F">' . esc_html( wp_parse_url( $home, PHP_URL_HOST ) ) . '</a>'
+		. '<br><br>You get this because you have an account with ' . esc_html( $s['short'] ) . '.' . ( $off ? ' <a href="' . esc_url( $off ) . '" style="color:#635C5F">Stop reminder and message emails</a>' : '' ) . '</td></tr></table></td></tr></table></body></html>';
+	$text = $subject . "\n\n" . $body . ( $url ? "\n\nOpen: " . $url : '' ) . "\n\n--\n" . $s['name'] . "\nPowered and sponsored by Spiritbreed Ministry\n" . $home . ( $off ? "\nStop reminder and message emails: " . $off : '' );
 	$head = array( 'Content-Type: text/html; charset=UTF-8' );
 	$r    = $reply_to ? get_userdata( $reply_to ) : null;
 	$back = $r ? $r->user_email : $s['email'];
 	if ( is_email( $back ) ) { $head[] = 'Reply-To: ' . $back; }
-	if ( $off ) { $head[] = 'List-Unsubscribe: <' . $off . '>'; }
+	if ( $off ) { $head[] = 'List-Unsubscribe: <' . $off . '>'; $head[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click'; }
+	$from = lit_from_email();
 	$name = function () use ( $s ) { return $s['name']; };
 	add_filter( 'wp_mail_from_name', $name );
+	$addr = function ( $was ) use ( $from ) { return $from ? $from : $was; };
+	// A plain text copy, and the same sender on the envelope, so the domain's own records vouch for the email.
+	$make = function ( $m ) use ( $text, $from ) { $m->AltBody = $text; if ( $from && 'mail' === $m->Mailer ) { $m->Sender = $from; } }; // phpcs:ignore
+	add_filter( 'wp_mail_from', $addr );
+	add_action( 'phpmailer_init', $make );
 	$ok = wp_mail( $user->user_email, wp_specialchars_decode( $subject, ENT_QUOTES ), $html, $head );
 	remove_filter( 'wp_mail_from_name', $name );
+	remove_filter( 'wp_mail_from', $addr );
+	remove_action( 'phpmailer_init', $make );
 	return $ok;
 }
 

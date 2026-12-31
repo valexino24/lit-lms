@@ -380,6 +380,10 @@
 	// Links such as #notes and #ask open the part they point to.
 	var jump = location.hash && document.getElementById(location.hash.slice(1));
 	if (jump && jump.closest('details')) { for (var d = jump; d; d = d.parentElement && d.parentElement.closest('details')) { if (d.tagName === 'DETAILS') { d.open = true; } } jump.scrollIntoView({ block: 'center' }); }
+	// The certificate preview follows what is typed.
+	$$('[data-cert]').forEach(function (f) { f.addEventListener('input', function () { $$('[data-c="' + f.name + '"]').forEach(function (x) { x.textContent = f.value + (x.dataset.tail || ''); }); }); });
+	// On a phone the menu scrolls sideways, so bring the current page into view.
+	var tab = document.querySelector('.side [aria-current]'); if (tab && tab.parentElement.scrollWidth > tab.parentElement.clientWidth) { tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.clientWidth / 2 + tab.offsetWidth / 2; }
 	$$('[data-pick]').forEach(function (s) { s.addEventListener('change', function () { s.form.submit(); }); var b = s.form.querySelector('button'); if (b) { b.hidden = true; } });
 	$$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 

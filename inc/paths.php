@@ -236,7 +236,7 @@ function lit_save_path( $d, $id = 0 ) {
 	if ( isset( $d['placing'] ) ) { $row['placing'] = lit_pick( $d['placing'], array( 'even', 'choose' ), 'even' ); }
 	if ( isset( $d['instructor_ids'] ) ) {
 		$who = array_unique( array_filter( array_map( 'intval', (array) $d['instructor_ids'] ) ) );
-		foreach ( $who as $w ) { if ( ! lit_is_staff( $w ) ) { return new WP_Error( 'lit', 'Number ' . $w . ' is not an instructor. Make them one under People first.' ); } }
+		foreach ( $who as $w ) { if ( ! lit_is_staff( $w ) ) { return new WP_Error( 'lit', 'Number ' . $w . ' is not an instructor. Make them one under Students first.' ); } }
 		$row['instructor_ids'] = implode( ',', $who );
 	}
 	if ( isset( $d['after_end'] ) ) { $row['after_end'] = lit_pick( $d['after_end'], array( 'read', 'finished' ), 'read' ); }
@@ -478,7 +478,7 @@ function lit_do_path_add_student() {
 		lit_path_enrol( $p, $u->ID, (int) lit_in( 'instructor_id' ) );
 		$n++;
 	}
-	if ( $miss ) { lit_back( ( $n ? lit_plural( $n, 'student' ) . ' added. ' : '' ) . 'Not added: ' . implode( '; ', $miss ) . '. New people can be given a login under People.', 'bad', 'students' ); }
+	if ( $miss ) { lit_back( ( $n ? lit_plural( $n, 'student' ) . ' added. ' : '' ) . 'Not added: ' . implode( '; ', $miss ) . '. New people can be given a login under Students.', 'bad', 'students' ); }
 	lit_back( lit_plural( $n, 'student' ) . ' added to the learning path.', 'ok', 'students' );
 }
 

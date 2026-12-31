@@ -12,12 +12,12 @@ $demo = get_option( 'lit_demo' );
 	<form method="post" enctype="multipart/form-data" class="stack"><?php echo lit_nonce( 'save_settings' ); // phpcs:ignore ?>
 		<h2>How students join</h2>
 		<fieldset class="choice"><legend class="sr">How students join</legend>
-		<?php foreach ( array( 'open' => array( 'Students enroll themselves', 'Anyone can create an account, choose any course or learning path, and start straight away.' ), 'approval' => array( 'Students ask, you approve', 'Anyone can create an account and choose. They cannot learn until an admin or instructor approves them.' ), 'manual' => array( 'You add students yourself', 'Anyone can create an account, but there is no Enroll button. An admin or instructor puts them on a course or learning path.' ), 'private' => array( 'No sign-up', 'Admins make every login under People. Students with a login still ask for other courses.' ) ) as $k => $t ) : ?>
+		<?php foreach ( array( 'open' => array( 'Students enroll themselves', 'Anyone can create an account, choose any course or learning path, and start straight away.' ), 'approval' => array( 'Students ask, you approve', 'Anyone can create an account and choose. They cannot learn until an admin or instructor approves them.' ), 'manual' => array( 'You add students yourself', 'Anyone can create an account, but there is no Enroll button. An admin or instructor puts them on a course or learning path.' ), 'private' => array( 'No sign-up', 'Admins make every login under Students. Students with a login still ask for other courses.' ) ) as $k => $t ) : ?>
 		<label class="tick"><input type="radio" name="access" value="<?php echo esc_attr( $k ); ?>"<?php checked( $s['access'], $k ); ?>> <span><b><?php echo esc_html( $t[0] ); ?></b><small><?php echo esc_html( $t[1] ); ?></small></span></label>
 		<?php endforeach; ?></fieldset>
 		<p><small>A learning path can have its own rule, on its page under Paths.</small></p>
 		<h2>Which emails can sign up</h2>
-		<label>Allowed emails<select name="email_rule"><option value="gmail_work"<?php selected( $s['email_rule'], 'gmail_work' ); ?>>Gmail, church and work emails</option><option value="gmail"<?php selected( $s['email_rule'], 'gmail' ); ?>>Gmail only</option><option value="any"<?php selected( $s['email_rule'], 'any' ); ?>>Any real email</option></select><small>Temporary, throwaway addresses are blocked whichever you choose. Logins you make yourself under People are not limited.</small></label>
+		<label>Allowed emails<select name="email_rule"><option value="gmail_work"<?php selected( $s['email_rule'], 'gmail_work' ); ?>>Gmail, church and work emails</option><option value="gmail"<?php selected( $s['email_rule'], 'gmail' ); ?>>Gmail only</option><option value="any"<?php selected( $s['email_rule'], 'any' ); ?>>Any real email</option></select><small>Temporary, throwaway addresses are blocked whichever you choose. Logins you make yourself under Students are not limited.</small></label>
 		<label class="tick"><input type="checkbox" name="verify" value="1"<?php checked( $s['verify'] ); ?>> New people must confirm their email with a code</label>
 		<h2>Home page and name</h2>
 		<label class="tick"><input type="checkbox" name="home" value="1"<?php checked( $s['home'] ); ?>> <span>Use this as the home page of <?php echo esc_html( wp_parse_url( home_url(), PHP_URL_HOST ) ); ?></span></label>
@@ -28,21 +28,16 @@ $demo = get_option( 'lit_demo' );
 		<label>Main colour<input type="color" name="primary" value="<?php echo esc_attr( $s['primary'] ); ?>"><small>Choose one dark enough for white text.</small></label>
 		<label>Logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>Replaces the built-in LIT logo. It sits on white.</small></label>
 		<?php if ( $s['logo'] ) : ?><div class="thumb"><img src="<?php echo esc_url( $s['logo'] ); ?>" alt=""><label class="tick"><input type="checkbox" name="clear_logo" value="1"> Remove</label></div><?php endif; ?>
+		<h2>Email</h2>
+		<label>Send emails from<input type="email" name="from_email" value="<?php echo esc_attr( $s['from_email'] ); ?>" placeholder="<?php echo esc_attr( lit_from_email() ); ?>"><small>Use an address that ends in <?php echo esc_html( preg_replace( '/^www\./', '', wp_parse_url( home_url(), PHP_URL_HOST ) ) ); ?>, and create that mailbox with your hosting so replies arrive. Other addresses go to spam.</small></label>
 		<label class="short">Emails sent every five minutes<input type="number" name="mail_rate" min="1" max="100" value="<?php echo (int) $s['mail_rate']; ?>"><small>Hosts limit emails each hour. 10 here means up to 120 an hour.</small></label>
-		<h2 id="certificates">Certificates</h2>
-		<p><small>Students receive one when they finish every course in a learning path.</small></p>
-		<div class="shorts"><label>Signed by<input name="signer" value="<?php echo esc_attr( $s['signer'] ); ?>"></label><label>Their title<input name="signer_role" value="<?php echo esc_attr( $s['signer_role'] ); ?>"></label></div>
-		<label>Signature<input type="file" name="signature" accept="image/png,image/jpeg,image/webp"><small>A photo or scan of the signature on white paper, or a PNG with no background. Until you add one, certificates leave a space to sign by hand.</small></label>
-		<?php if ( $s['signature'] ) : ?><div class="thumb"><img src="<?php echo esc_url( $s['signature'] ); ?>" alt=""><label class="tick"><input type="checkbox" name="clear_signature" value="1"> Remove</label></div><?php endif; ?>
-		<label>Ministry logo<input type="file" name="partner_logo" accept="image/png,image/jpeg,image/webp"><small>Shown beside the LIT logo. Add the original file for the sharpest print.</small></label>
-		<div class="thumb"><img src="<?php echo esc_url( $s['partner_logo'] ? $s['partner_logo'] : LIT_URL . 'assets/spiritbreed.webp' ); ?>" alt=""><?php if ( $s['partner_logo'] ) : ?><label class="tick"><input type="checkbox" name="clear_partner_logo" value="1"> Go back to the built-in one</label><?php endif; ?></div>
 		<div class="savebar"><button class="btn">Save settings</button></div>
 	</form>
 
 	<h2 id="email">Sending email</h2>
 	<p>Codes, reminders and messages need your website to be able to send email. Press this to check.</p>
 	<?php echo lit_button( 'test_mail', array(), 'Send me a test email', 'btn btn-line' ); // phpcs:ignore ?>
-	<p><small>If nothing arrives, install the free plugin <b>WP Mail SMTP</b> and connect a Gmail account. LIT then sends through it.</small></p>
+	<p><small>If nothing arrives, look in spam and press “Not spam”. If your hosting blocks email completely, install the free plugin <b>WP Mail SMTP</b> and connect your mailbox. LIT then sends through it.</small></p>
 
 	<h2 id="claude">Manage with Claude</h2>
 	<?php if ( $show ) : ?>

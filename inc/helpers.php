@@ -11,6 +11,11 @@ function lit_default_settings() {
 		'signer'       => 'Pastor Austin Oarhe',
 		'signer_role'  => 'Lead Pastor, Spiritbreed Ministry',
 		'signature'    => '',
+		'cert_title'   => 'Certificate',
+		'cert_kind'    => 'of completion',
+		'cert_intro'   => 'This is to certify that',
+		'cert_seal'    => 'certificate of completion',
+		'from_email'   => '', // Empty sends from hello@ this website's own address.
 		'partner_logo' => '', // Empty shows assets/spiritbreed.webp.
 		'headline'  => 'Learn to lead, one week at a time',
 		'intro'     => 'Short church leadership courses with an instructor who reads your work. Follow them from your phone, at the same pace as your group.',

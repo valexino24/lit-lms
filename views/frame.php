@@ -7,9 +7,15 @@ $here   = (string) lit_current_path();
 $class  = $g['class'] ? $g['class'] : 'app';
 $menu   = array();
 if ( current_user_can( 'lit_manage' ) ) {
-	$menu = array( array( 'manage', 'Overview', 'home' ), array( 'manage/courses', 'Courses', 'book' ), array( 'manage/paths', 'Paths', 'cap' ), array( 'teach/students', 'Learning groups', 'people' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'teach', 'Marking', 'inbox' ), array( 'questions', 'Questions', 'feedback' ), array( 'teach/message', 'Messages', 'bell' ), array( 'manage/people', 'People', 'people' ), array( 'manage/pages', 'Website', 'browse' ), array( 'manage/settings', 'Settings', 'gear' ) );
+	$menu = array(
+		array( 'manage', 'Overview', 'home' ),
+		array( 'manage/courses', 'Courses', 'book', 1 ), array( 'manage/paths', 'Paths', 'cap' ), array( 'teach/students', 'Learning groups', 'people' ), array( 'manage/certificates', 'Certificates', 'exam' ),
+		array( 'students', 'Students', 'people', 1 ), array( 'manage/instructors', 'Instructors', 'people' ), array( 'teach/requests', 'Requests', 'approve' ),
+		array( 'teach', 'Marking', 'inbox', 1 ), array( 'questions', 'Questions', 'feedback' ), array( 'teach/message', 'Messages', 'bell' ),
+		array( 'manage/pages', 'Website', 'browse', 1 ), array( 'manage/settings', 'Settings', 'gear' ),
+	);
 } elseif ( current_user_can( 'lit_teach' ) ) {
-	$menu = array( array( 'teach', 'Marking', 'inbox' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'questions', 'Questions', 'feedback' ), array( 'teach/students', 'Learning groups', 'people' ), array( 'courses', 'Courses', 'book' ) );
+	$menu = array( array( 'teach', 'Marking', 'inbox' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'questions', 'Questions', 'feedback' ), array( 'students', 'My students', 'people' ), array( 'teach/students', 'Learning groups', 'cap' ), array( 'courses', 'Courses', 'book' ) );
 	if ( lit_val( 'SELECT id FROM {editors} WHERE user_id = %d LIMIT 1', $user->ID ) ) { $menu[] = array( 'teach/editing', 'Editing', 'assignment' ); }
 	// Someone who was a student before they became an instructor can still reach their old courses.
 	if ( lit_val( 'SELECT id FROM {enrolments} WHERE user_id = %d LIMIT 1', $user->ID ) ) { $menu[] = array( 'learn', 'My learning', 'cap' ); }
@@ -22,6 +28,7 @@ if ( ! $active && current_user_can( 'lit_manage' ) && preg_match( '~^(teach/repo
 if ( current_user_can( 'lit_manage' ) && preg_match( '~^(manage/(path/|newpath)|paths/)~', $here ) ) { $active = 'manage/paths'; }
 if ( ! $active && current_user_can( 'lit_teach' ) && ! current_user_can( 'lit_manage' ) && preg_match( '~^(paths/|learn/)~', $here ) ) { $active = 'courses'; }
 if ( current_user_can( 'lit_teach' ) && ! current_user_can( 'lit_manage' ) && preg_match( '~^manage/~', $here ) ) { $active = 'teach/editing'; }
+if ( current_user_can( 'lit_manage' ) ) { if ( 0 === strpos( $here, 'manage/people' ) ) { $active = 'students'; } if ( 0 === strpos( $here, 'manage/certificate' ) ) { $active = 'manage/certificates'; } }
 $count = array();
 if ( current_user_can( 'lit_teach' ) ) { $count['teach/requests'] = count( lit_waiting_list( $user->ID ) ); $count['questions'] = count( lit_open_questions( $user->ID ) ); }
 elseif ( $user->ID && 'questions' !== $here ) { $count['questions'] = lit_new_replies( $user->ID ); }
@@ -73,7 +80,7 @@ ob_start();
 <?php if ( $side ) : ?>
 <nav class="side" aria-label="Main">
 	<?php foreach ( $menu as $m ) : $n = $count[ $m[0] ] ?? 0; ?>
-	<a href="<?php echo esc_url( lit_url( $m[0] ) ); ?>"<?php echo $active === $m[0] ? ' aria-current="page"' : ''; ?>><?php echo lit_icon( $m[2] ); // phpcs:ignore ?><span><?php echo esc_html( $m[1] ); ?></span><?php echo $n ? '<em>' . (int) $n . '<span class="sr"> new</span></em>' : ''; ?></a>
+	<a href="<?php echo esc_url( lit_url( $m[0] ) ); ?>"<?php echo $active === $m[0] ? ' aria-current="page"' : ''; ?><?php echo empty( $m[3] ) ? '' : ' class="gap"'; ?>><?php echo lit_icon( $m[2] ); // phpcs:ignore ?><span><?php echo esc_html( $m[1] ); ?></span><?php echo $n ? '<em>' . (int) $n . '<span class="sr"> new</span></em>' : ''; ?></a>
 	<?php endforeach; ?>
 </nav>
 <?php endif; ?>

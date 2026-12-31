@@ -194,9 +194,9 @@ summary::-webkit-details-marker{display:none}
 .cert-logos span{display:flex;align-items:center;gap:calc(26*var(--u));font:700 calc(130*var(--u))/1 "LIT Archivo",sans-serif;color:var(--main)}
 .cert-logos .logo{height:calc(190*var(--u));width:auto}
 .cert-logos img{height:calc(215*var(--u));width:auto;max-width:calc(700*var(--u));object-fit:contain;mix-blend-mode:multiply}
-.cert .cert-t{top:calc(792*var(--u));left:0;width:100%;padding-left:calc(23*var(--u));font:400 calc(233*var(--u))/1 "LIT Slab",serif;letter-spacing:.1em;text-transform:uppercase;color:#7A1230}
+.cert .cert-t{top:calc(792*var(--u));left:0;width:100%;padding-left:calc(23*var(--u));font:400 calc(var(--n,233)*var(--u))/calc(233*var(--u)) "LIT Slab",serif;letter-spacing:.1em;text-transform:uppercase;color:#7A1230}
 .cert .cert-of{top:calc(1120*var(--u));display:flex;align-items:center;gap:calc(36*var(--u));font:400 calc(75*var(--u))/1.2 "LIT Slab",serif;letter-spacing:.2em;text-transform:uppercase;color:#7A1230;white-space:nowrap}
-.cert .cert-of span{margin-right:-.2em}
+.cert .cert-of span{margin-right:-.2em;font-size:calc(var(--n,75)*var(--u))}
 .cert-of::before,.cert-of::after{content:"";flex:1;height:max(1px,calc(4*var(--u)));background:#222}
 .cert .cert-k{top:calc(1310*var(--u));font-size:calc(52*var(--u));line-height:1.3;letter-spacing:.05em}
 .cert .cert-n{top:calc(1410*var(--u));left:calc(200*var(--u));width:calc(2080*var(--u));height:calc(300*var(--u));display:grid;place-content:center;font:400 calc(var(--n)*var(--u))/1.15 "LIT Name","LIT Name 2",cursive;color:#404954;white-space:nowrap}
@@ -725,3 +725,18 @@ main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}
 .wrap>h1+.lgroup{margin-top:1.25rem}
 @media (max-width:63.99rem){.side a{text-align:center;line-height:1.15}}
 @media (max-width:47.99rem){.qlesson>summary{position:relative;padding-right:3rem}.qlesson>summary>.ic:last-child{position:absolute;right:1rem;top:1.35rem}.qlesson>summary .what{flex:1 1 calc(100% - 4rem)}.reply .meta em{margin-left:0}}
+
+/* Students, instructors and certificates */
+@media (min-width:64rem){.side .gap{margin-top:.85rem;position:relative}.side .gap::before{content:"";position:absolute;inset:-.5rem .85rem auto;border-top:1px solid var(--line)}.side{overflow-y:auto}}
+.slist .face,.icard .face{flex:none}
+.slist .prog,.lgroup .prog{flex:0 0 11rem;margin:0}
+.gaps{margin:0;padding:0 1.25rem .9rem;font-size:.9375rem;color:var(--soft)}.gaps b{color:var(--ink)}
+.icards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));align-items:start;margin-top:1rem}
+.icard{margin:0}.icard header{align-items:flex-start;justify-content:flex-start}.icard header>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.icard .rows{margin:0;padding:0 1.25rem .75rem}.icard .rows small{display:block;color:var(--soft)}
+.icard>.pad{margin:0;padding:.75rem 1.25rem 1rem}
+.certedit{display:grid;gap:1.5rem;align-items:start}
+.certshow{max-width:34rem}
+@media (min-width:64rem){.certedit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.certshow{position:sticky;top:calc(var(--top) + 1.5rem)}}
+@media (max-width:47.99rem){.slist li>a{flex-wrap:wrap}.slist .what{flex:1 1 calc(100% - 4rem)}.slist .prog,.lgroup .prog{flex:1 1 8rem}.lgroup .items a:has(.prog){flex-wrap:wrap}.lgroup .items a:has(.prog) .what{flex:1 0 100%}.icard header{flex-wrap:wrap}}
+@media (max-width:47.99rem){.todo:has(>:nth-child(3)){grid-template-columns:1fr 1fr}.todo>*{flex-wrap:wrap;gap:.2rem .6rem;padding:.85rem 1rem}}

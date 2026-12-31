@@ -32,7 +32,7 @@ $free = $team ? array_filter( $who, function ( $m ) { return ! $m->instructor_id
 			<form method="post" class="stack pad"><?php echo lit_nonce( 'path_team' ); // phpcs:ignore ?><input type="hidden" name="path_id" value="<?php echo (int) $p->id; ?>">
 				<fieldset><legend class="sr">Who teaches on this path</legend><?php foreach ( $staff as $t ) : $on = in_array( (int) $t->ID, $team, true ); ?><label class="tick"><input type="checkbox" name="instructors[]" value="<?php echo (int) $t->ID; ?>"<?php checked( $on ); ?>> <span><?php echo esc_html( $t->display_name ); ?><?php echo $on ? ' <small>' . esc_html( lit_plural( $load[ $t->ID ] ?? 0, 'student' ) ) . '</small>' : ''; ?></span></label><?php endforeach; ?></fieldset>
 				<label>Who gets which student?<select name="placing"><option value="even"<?php selected( $p->placing, 'even' ); ?>>Share them out evenly</option><option value="choose"<?php selected( $p->placing, 'choose' ); ?>>I choose for each student</option></select></label>
-				<div class="acts"><button class="btn btn-line">Save instructors</button><a href="<?php echo esc_url( lit_url( 'manage/people' ) ); ?>">Add a new instructor under People</a></div>
+				<div class="acts"><button class="btn btn-line">Save instructors</button><a href="<?php echo esc_url( lit_url( 'manage/instructors' ) ); ?>">Add a new instructor</a></div>
 			</form>
 		</section>
 		<?php $kind = 'path'; $ref = $p; require LIT_DIR . 'views/part-editors.php'; ?>

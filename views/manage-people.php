@@ -1,37 +1,15 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-lit_set( 'People' );
+lit_set( 'Logins and roles' );
 $find = isset( $_GET['find'] ) && is_string( $_GET['find'] ) ? sanitize_text_field( wp_unslash( $_GET['find'] ) ) : ''; // phpcs:ignore
 $pg   = max( 1, (int) ( $_GET['pg'] ?? 1 ) ); // phpcs:ignore
 $q    = new WP_User_Query( array( 'capability' => 'lit_learn', 'orderby' => 'display_name', 'number' => 50, 'paged' => $pg, 'search' => $find ? '*' . $find . '*' : '', 'search_columns' => array( 'user_email', 'display_name', 'user_login' ) ) );
 $name = function ( $u ) { if ( $u->has_cap( 'lit_manage' ) ) { return 'lit_admin'; } return $u->has_cap( 'lit_teach' ) ? 'lit_instructor' : 'lit_student'; };
 ?>
 <div class="wrap">
-	<h1>People</h1>
-	<?php
-	$made = get_transient( 'lit_new_logins_' . get_current_user_id() );
-	if ( $made ) :
-		delete_transient( 'lit_new_logins_' . get_current_user_id() );
-		$text = '';
-		foreach ( $made as $m ) { $text .= $m[0] . "\nWelcome to " . lit_settings( 'name' ) . '. Log in at ' . lit_url( 'login' ) . "\nEmail: " . $m[1] . "\nPassword: " . $m[2] . "\n\n"; }
-	?>
-	<div class="panel pad"><h2><?php echo esc_html( lit_plural( count( $made ), 'login' ) ); ?> ready to send</h2><p>Copy these now. The passwords are not shown again.</p>
-	<div class="copy"><textarea readonly rows="<?php echo (int) min( 16, 5 * count( $made ) ); ?>"><?php echo esc_textarea( trim( $text ) ); ?></textarea><button type="button" class="btn" data-copy>Copy</button></div></div>
-	<?php endif; ?>
-	<?php $can = array_filter( lit_assignable( get_current_user_id() ), function ( $c ) { return 'rolling' === $c->schedule || 'ended' !== lit_course_state( $c ); } ); ?>
-	<details class="wset panel"><summary><?php echo lit_icon( 'plus' ); // phpcs:ignore ?> Make logins</summary>
-		<form method="post" class="stack"><?php echo lit_nonce( 'add_people' ); // phpcs:ignore ?>
-			<label>Students, one on each line<textarea name="people" rows="5" placeholder="Ada Obi, ada@example.com"></textarea><small>Write a name, then an email address. You can paste straight from a spreadsheet, up to 200 at a time.</small></label>
-			<?php if ( $can ) : ?><fieldset><legend>Put students on</legend><?php foreach ( lit_rows( "SELECT * FROM {paths} WHERE status = 'published' ORDER BY title" ) as $p ) : if ( 'ended' === lit_path_state( $p ) ) { continue; } ?><label class="tick"><input type="checkbox" name="paths[]" value="<?php echo (int) $p->id; ?>"> <span><?php echo esc_html( $p->title ); ?> <small>learning path</small></span></label><?php endforeach; ?><?php foreach ( $can as $c ) : ?><label class="tick"><input type="checkbox" name="courses[]" value="<?php echo (int) $c->id; ?>"> <?php echo esc_html( $c->title ); ?></label><?php endforeach; ?></fieldset><?php endif; ?>
-			<div><button class="btn">Make logins</button></div>
-		</form>
-	</details>
-	<details class="wset panel"><summary><?php echo lit_icon( 'plus' ); // phpcs:ignore ?> Add an instructor or admin</summary>
-		<form method="post" class="bar"><?php echo lit_nonce( 'add_person' ); // phpcs:ignore ?>
-			<label>Full name<input name="name" required></label><label>Email<input type="email" name="email" required></label>
-			<label>Role<select name="role"><option value="lit_instructor">Instructor</option><option value="lit_admin">Admin</option></select></label><button class="btn">Add person</button>
-		</form>
-	</details>
+	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'students' ) ); ?>">Students</a>, <a href="<?php echo esc_url( lit_url( 'manage/instructors' ) ); ?>">Instructors</a></p>
+	<h1>Logins and roles</h1>
+	<?php require LIT_DIR . 'views/part-makelogins.php'; require LIT_DIR . 'views/part-addstaff.php'; ?>
 	<form method="get" class="bar" action="<?php echo esc_url( lit_url( 'manage/people' ) ); ?>"><?php if ( isset( $_GET['lit'] ) ) : ?><input type="hidden" name="lit" value="manage/people"><?php endif; // phpcs:ignore ?><label>Find by name or email<input type="search" name="find" value="<?php echo esc_attr( $find ); ?>"></label><button class="btn btn-line">Search</button></form>
 	<ul class="items list">
 	<?php foreach ( $q->get_results() as $u ) : $rl = $name( $u ); $ok = lit_can_edit_person( $u->ID ) && get_current_user_id() !== $u->ID; ?>

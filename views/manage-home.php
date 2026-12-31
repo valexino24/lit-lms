@@ -13,7 +13,7 @@ $courses = lit_rows( 'SELECT * FROM {courses} ORDER BY starts_at DESC, id DESC' 
 		<?php $asks = count( lit_waiting_list( get_current_user_id() ) ); ?><a href="<?php echo esc_url( lit_url( 'teach/requests' ) ); ?>"><b><?php echo (int) $asks; ?></b><span>waiting for approval</span></a>
 		<a href="<?php echo esc_url( lit_url( 'teach' ) ); ?>"><b><?php echo (int) $wait; ?></b><span>waiting to be marked</span></a>
 		<a href="<?php echo esc_url( lit_url( 'questions', array( 'show' => 'wait' ) ) ); ?>"><b><?php echo count( lit_open_questions( get_current_user_id() ) ); ?></b><span>questions need a reply</span></a>
-		<a href="<?php echo esc_url( lit_url( 'manage/people' ) ); ?>"><b><?php echo (int) $people; ?></b><span><?php echo 1 === $people ? 'student' : 'students'; ?> on courses</span></a>
+		<a href="<?php echo esc_url( lit_url( 'students' ) ); ?>"><b><?php echo (int) $people; ?></b><span><?php echo 1 === $people ? 'student' : 'students'; ?> on courses</span></a>
 	</div>
 	<?php foreach ( $loose as $x ) : ?><p class="flag"><?php echo esc_html( lit_plural( $x->n, 'student' ) . ' on ' . $x->title ); ?> have no group, so no instructor sees their work. <a href="<?php echo esc_url( lit_url( 'manage/groups/' . $x->id ) ); ?>">Set up groups</a></p><?php endforeach; ?>
 	<?php foreach ( lit_rows( 'SELECT p.id, p.title, COUNT(*) AS n FROM {path_members} m JOIN {paths} p ON p.id = m.path_id WHERE m.joined_at > 0 AND m.instructor_id = 0 GROUP BY p.id, p.title' ) as $x ) : ?><p class="flag"><?php echo esc_html( lit_plural( $x->n, 'student' ) . ' on ' . $x->title ); ?> have no instructor. <a href="<?php echo esc_url( lit_url( 'manage/path/' . $x->id ) ); ?>#team">Choose instructors</a></p><?php endforeach; ?>

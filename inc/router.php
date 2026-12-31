@@ -80,11 +80,19 @@ function lit_route( $path ) {
 		lit_view( 'path-public', array( 'p' => $x, 'm' => $m ) );
 		return;
 	}
-	if ( ! in_array( $page, array( 'learn', 'teach', 'manage', 'file', 'notices', 'profile', 'questions' ), true ) ) { lit_stop( 'There is no page at this address.', 404 ); }
+	if ( ! in_array( $page, array( 'learn', 'teach', 'manage', 'file', 'notices', 'profile', 'questions', 'students' ), true ) ) { lit_stop( 'There is no page at this address.', 404 ); }
 	if ( ! $in ) { lit_go( lit_url( 'login', array( 'next' => lit_url( $path ) ) ) ); }
 
 	if ( 'learn' === $page && lit_unverified( get_current_user_id() ) ) { lit_view( 'verify' ); return; }
 	if ( 'notices' === $page || 'profile' === $page || 'questions' === $page ) { lit_view( $page ); return; }
+	if ( 'students' === $page ) {
+		lit_need( 'lit_teach' );
+		$id = (int) ( $p[1] ?? 0 );
+		if ( ! $id ) { lit_view( 'students' ); return; }
+		if ( ! get_userdata( $id ) || ! in_array( $id, lit_students_of( get_current_user_id() ), true ) ) { lit_stop( 'That student is not in your groups.', 404 ); }
+		lit_view( 'student', array( 'id' => $id ) );
+		return;
+	}
 	if ( 'file' === $page ) { lit_send_file( (int) ( $p[1] ?? 0 ) ); }
 	if ( 'learn' === $page && lit_is_waiting( get_current_user_id() ) ) { lit_view( 'waiting' ); return; }
 	if ( 'learn' === $page ) { lit_route_learn( $p ); return; }
@@ -139,7 +147,7 @@ function lit_route( $path ) {
 			lit_view( $slug ? 'manage-page' : 'manage-pages', array( 'slug' => $slug ) );
 			return;
 		}
-		if ( in_array( $sub, array( 'history', 'courses', 'paths', 'newpath', 'people', 'settings', 'new', 'import' ), true ) ) { lit_view( 'manage-' . $sub ); return; }
+		if ( in_array( $sub, array( 'history', 'courses', 'paths', 'newpath', 'people', 'instructors', 'certificates', 'settings', 'new', 'import' ), true ) ) { lit_view( 'manage-' . $sub ); return; }
 		if ( 'certificate' === $sub ) {
 			$x = lit_row( 'paths', $id );
 			if ( ! $x ) { lit_stop( 'That learning path no longer exists.', 404 ); }

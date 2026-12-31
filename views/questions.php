@@ -6,6 +6,9 @@ $admin = current_user_can( 'lit_manage' );
 $staff = lit_is_staff( $uid );
 lit_set( $staff ? 'Student questions' : 'My questions' );
 $every = lit_question_threads( $uid );
+$whom  = $admin ? (int) ( $_GET['teacher'] ?? 0 ) : 0; // phpcs:ignore
+if ( $whom ) { $every = array_filter( $every, function ( $p ) use ( $whom ) { return (int) $p->teacher === $whom; } ); }
+$GLOBALS['lit_whom'] = $whom;
 $count = array( 'wait' => 0, 'done' => 0, 'all' => count( $every ) );
 $names = array();
 $by    = array();
@@ -27,7 +30,7 @@ if ( $staff ) { unset( $seen ); } else { update_user_meta( $uid, 'lit_q_seen', t
 $tree = array();
 foreach ( $list as $p ) { $tree[ $p->course_id ][ $p->item_id ][] = $p; }
 $tabs = array( 'all' => 'All', 'wait' => $staff ? 'Need a reply' : 'Waiting', 'done' => 'Answered' );
-$link = function ( $s, $c ) { return lit_url( 'questions', array_filter( array( 'show' => 'all' === $s ? '' : $s, 'course' => $c ) ) ); };
+$link = function ( $s, $c ) { return lit_url( 'questions', array_filter( array( 'show' => 'all' === $s ? '' : $s, 'course' => $c, 'teacher' => $GLOBALS['lit_whom'] ?? 0 ) ) ); };
 $reply_open = 1 === count( $list );
 ?>
 <div class="wrap narrow">
@@ -39,7 +42,7 @@ $reply_open = 1 === count( $list );
 	?></p>
 	<?php if ( $admin && $every ) : ?>
 	<details class="wset panel overview"><summary>How instructors are doing</summary><ul class="plain"><?php foreach ( $by as $t => $n ) : $avg = $n['time'] ? array_sum( $n['time'] ) / count( $n['time'] ) : 0; ?>
-		<li><b><?php echo $t ? esc_html( lit_name( $t ) ) : 'No instructor'; ?></b><small><?php echo esc_html( $n['wait'] . ' waiting, ' . $n['done'] . ' answered' . ( $avg ? ', usually replies in ' . human_time_diff( 0, (int) max( 60, $avg ) ) : '' ) ); ?></small></li>
+		<li><b><?php echo $t ? '<a href="' . esc_url( lit_url( 'questions', array( 'teacher' => $t ) ) ) . '">' . esc_html( lit_name( $t ) ) . '</a>' : 'No instructor'; // phpcs:ignore ?></b><small><?php echo esc_html( $n['wait'] . ' waiting, ' . $n['done'] . ' answered' . ( $avg ? ', usually replies in ' . human_time_diff( 0, (int) max( 60, $avg ) ) : '' ) ); ?></small></li>
 	<?php endforeach; ?></ul></details>
 	<?php endif; ?>
 	<?php if ( $every ) : ?>
