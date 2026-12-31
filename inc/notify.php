@@ -19,7 +19,7 @@ add_filter( 'wp_mail_from_name', function ( $was ) { return 'WordPress' === $was
 add_filter( 'retrieve_password_title', function () { return 'Reset your ' . lit_settings( 'short' ) . ' password'; } );
 
 /** Send one email straight away. */
-function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = false ) {
+function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = false, $button = '' ) {
 	if ( ! $user || preg_match( '/@example\.(com|test|org)$/', $user->user_email ) && ! defined( 'LIT_TEST_MAIL' ) ) { return true; } // Demo accounts.
 	$s    = lit_settings();
 	$off  = $optional ? lit_url( 'mail-off', array( 'u' => $user->ID, 'k' => lit_mail_key( $user->ID ) ) ) : '';
@@ -32,7 +32,7 @@ function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = 
 		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Arial,Helvetica,sans-serif;color:#1F1B1D;text-align:left">'
 		. '<tr><td style="padding:0 4px 18px"><a href="' . esc_url( $home ) . '"><img src="' . esc_url( $logo ) . '" height="44" alt="' . esc_attr( $s['name'] ) . '" style="display:block;border:0;height:44px;width:auto;color:' . $c . ';font-weight:bold;font-size:20px"></a></td></tr>'
 		. '<tr><td style="background:#ffffff;border:1px solid #E3DFE1;border-top:4px solid ' . $c . ';border-radius:10px;padding:28px"><h1 style="margin:0 0 14px;font-size:21px;line-height:1.3">' . esc_html( $subject ) . '</h1><div style="font-size:16px;line-height:1.6">' . wpautop( make_clickable( esc_html( $body ) ) ) . '</div>'
-		. ( $url ? '<p style="margin:24px 0 0"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:' . $c . ';color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:99px">Open in ' . esc_html( $s['short'] ) . '</a></p>' : '' ) . '</td></tr>'
+		. ( $url ? '<p style="margin:24px 0 0"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:' . $c . ';color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:99px">' . esc_html( $button ? $button : 'Open in ' . $s['short'] ) . '</a></p>' : '' ) . '</td></tr>'
 		. '<tr><td align="center" style="padding:20px 8px 0;font-size:13px;line-height:1.6;color:#635C5F"><b style="color:#1F1B1D">' . esc_html( $s['name'] ) . '</b><br>Powered and sponsored by Spiritbreed Ministry<br><a href="' . esc_url( $home ) . '" style="color:#635C5F">' . esc_html( wp_parse_url( $home, PHP_URL_HOST ) ) . '</a>'
 		. '<br><br>You get this because you have an account with ' . esc_html( $s['short'] ) . '.' . ( $off ? ' <a href="' . esc_url( $off ) . '" style="color:#635C5F">Stop reminder and message emails</a>' : '' ) . '</td></tr></table></td></tr></table></body></html>';
 	$text = $subject . "\n\n" . $body . ( $url ? "\n\nOpen: " . $url : '' ) . "\n\n--\n" . $s['name'] . "\nPowered and sponsored by Spiritbreed Ministry\n" . $home . ( $off ? "\nStop reminder and message emails: " . $off : '' );

@@ -79,6 +79,9 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 - `lit_goback()` replaces breadcrumbs. `data-back` in lit.js goes to the previous page, or to the given address after a save.
 - `lit_do_delete_person`: admins delete students and instructors. An instructor's answers and uploaded pictures are kept.
 
+## 3.12.0
+- `inc/signin.php`: forgiving account lookup (`lit_find_person`), our own /lit/forgot and /lit/reset, one device for students and instructors and three for admins (`lit_device_limit`), suspend. `inc/faces.php`: eight illustrated avatars.
+
 ## 3.11.0
 - No learning groups and no adding students by hand. Students enroll, admins approve.
 - Instructors are set on the course (`lit_save_course_team`), on the path, or on the instructor's own page (`manage/instructor/ID`, `lit_do_teach_list`). {groups} is only the hidden link between an instructor and their students.

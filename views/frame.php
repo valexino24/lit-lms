@@ -28,7 +28,7 @@ if ( ! $active && current_user_can( 'lit_manage' ) && preg_match( '~^(teach/repo
 if ( current_user_can( 'lit_manage' ) && preg_match( '~^(manage/(path/|newpath)|paths/)~', $here ) ) { $active = 'manage/paths'; }
 if ( ! $active && current_user_can( 'lit_teach' ) && ! current_user_can( 'lit_manage' ) && preg_match( '~^(paths/|learn/)~', $here ) ) { $active = 'courses'; }
 if ( current_user_can( 'lit_teach' ) && ! current_user_can( 'lit_manage' ) && preg_match( '~^manage/~', $here ) ) { $active = 'teach/editing'; }
-if ( current_user_can( 'lit_manage' ) ) { if ( 0 === strpos( $here, 'manage/people' ) ) { $active = 'students'; } if ( 0 === strpos( $here, 'manage/instructor' ) ) { $active = 'manage/instructors'; } if ( 0 === strpos( $here, 'manage/certificate' ) ) { $active = 'manage/certificates'; } }
+if ( current_user_can( 'lit_manage' ) ) { if ( 0 === strpos( $here, 'manage/instructor' ) ) { $active = 'manage/instructors'; } if ( 0 === strpos( $here, 'manage/certificate' ) ) { $active = 'manage/certificates'; } }
 $count = array();
 if ( current_user_can( 'lit_teach' ) ) { $count['teach/requests'] = count( lit_waiting_list( $user->ID ) ); $count['questions'] = count( lit_open_questions( $user->ID ) ); }
 elseif ( $user->ID && 'questions' !== $here ) { $count['questions'] = lit_new_replies( $user->ID ); }
@@ -70,7 +70,7 @@ ob_start();
 	<?php if ( 'land' === $class ) : ?><nav class="pub links-top" aria-label="Main"><?php foreach ( $site['menu'] as $l ) : ?><a class="wide" href="<?php echo esc_url( lit_link( $l['link'] ) ); ?>"><?php echo esc_html( $l['label'] ); ?></a><?php endforeach; ?></nav><?php endif; ?>
 	<?php if ( $user->ID ) : ?>
 	<a class="bell" href="<?php echo esc_url( lit_url( 'notices' ) ); ?>" aria-label="Notices<?php echo $bell ? ', ' . (int) $bell . ' new' : ''; ?>"><?php echo lit_icon( 'bell' ); // phpcs:ignore ?><?php echo $bell ? '<em>' . (int) min( 99, $bell ) . '</em>' : ''; ?></a>
-	<details class="me"><summary aria-label="Your account"><span class="face"><?php echo esc_html( mb_strtoupper( mb_substr( $user->display_name, 0, 1 ) ) ); ?></span><span class="nm"><?php echo esc_html( strtok( $user->display_name, ' ' ) ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
+	<details class="me"><summary aria-label="Your account"><?php echo lit_avatar( $user->ID ); // phpcs:ignore ?><span class="nm"><?php echo esc_html( strtok( $user->display_name, ' ' ) ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
 		<div class="drop"><b><?php echo esc_html( $user->display_name ); ?></b><small><?php echo esc_html( $user->user_email ); ?></small><a href="<?php echo esc_url( lit_landing_for() ); ?>">My page</a><a href="<?php echo esc_url( lit_url( 'profile' ) ); ?>">Profile</a><a href="<?php echo esc_url( lit_home_url() ); ?>">Home page</a><?php echo lit_button( 'logout', array(), 'Log out', 'btn-link' ); // phpcs:ignore ?></div>
 	</details>
 	<?php elseif ( 'account' !== $class ) : ?>
@@ -88,12 +88,16 @@ ob_start();
 <?php if ( $flash ) : ?><div class="wrap flashbox"><p class="flash flash-<?php echo esc_attr( $flash[1] ); ?>" role="<?php echo 'bad' === $flash[1] ? 'alert" data-problem="That did not go through' : 'status'; ?>"><?php echo esc_html( $flash[0] ); ?></p></div><?php endif; ?>
 <?php echo $body; // phpcs:ignore ?>
 </main>
-<?php if ( 'land' === $class ) : ?><footer class="foot"><div class="wrap">
-	<div><div class="foot-b"><?php echo $s['logo'] ? '' : lit_logo(); // phpcs:ignore ?><b><?php echo esc_html( $s['name'] ); ?></b></div><?php if ( $site['footer']['text'] ) : ?><p><?php echo nl2br( esc_html( $site['footer']['text'] ) ); ?></p><?php endif; ?></div>
-	<ul><?php foreach ( $site['footer']['links'] as $l ) : ?><li><a href="<?php echo esc_url( lit_link( $l['link'] ) ); ?>"><?php echo esc_html( $l['label'] ); ?></a></li><?php endforeach; ?>
-	<?php if ( $s['email'] ) : ?><li><a href="mailto:<?php echo esc_attr( antispambot( $s['email'] ) ); ?>"><?php echo esc_html( antispambot( $s['email'] ) ); ?></a></li><?php endif; ?>
-	<?php if ( $s['phone'] ) : ?><li><a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $s['phone'] ) ); ?>"><?php echo esc_html( $s['phone'] ); ?></a></li><?php endif; ?></ul>
-</div></footer><?php endif; ?>
+<?php if ( 'land' === $class || ( ! $user->ID && 'account' !== $class ) ) : ?><footer class="foot"><div class="wrap">
+	<div class="foot-top"><h2>Lead yourself.<br><em class="hl">Then lead others.</em></h2><a class="btn" href="<?php echo esc_url( $user->ID ? lit_landing_for() : lit_url( lit_can_signup() ? 'register' : 'login' ) ); ?>"><?php echo $user->ID ? 'Continue learning' : ( lit_can_signup() ? 'Create your account' : 'Log in' ); ?></a></div>
+	<div class="foot-c">
+		<div class="foot-a"><div class="foot-b"><?php echo $s['logo'] ? '<img src="' . esc_url( $s['logo'] ) . '" alt="">' : lit_logo(); // phpcs:ignore ?><b><?php echo esc_html( $s['name'] ); ?></b></div><?php if ( $site['footer']['text'] ) : ?><p><?php echo nl2br( esc_html( $site['footer']['text'] ) ); ?></p><?php endif; ?></div>
+		<nav aria-label="Explore"><b>Explore</b><ul><?php $links = $site['footer']['links'] ? $site['footer']['links'] : $site['menu']; foreach ( $links as $l ) : ?><li><a href="<?php echo esc_url( 0 === strpos( $l['link'], '#' ) ? lit_home_url() . $l['link'] : lit_link( $l['link'] ) ); ?>"><?php echo esc_html( $l['label'] ); ?></a></li><?php endforeach; ?></ul></nav>
+		<nav aria-label="Your account"><b>Your account</b><ul><?php if ( $user->ID ) : ?><li><a href="<?php echo esc_url( lit_landing_for() ); ?>">My page</a></li><li><a href="<?php echo esc_url( lit_url( 'profile' ) ); ?>">Profile</a></li><?php else : ?><li><a href="<?php echo esc_url( lit_url( 'login' ) ); ?>">Log in</a></li><?php if ( lit_can_signup() ) : ?><li><a href="<?php echo esc_url( lit_url( 'register' ) ); ?>">Create an account</a></li><?php endif; ?><?php endif; ?><li><a href="<?php echo esc_url( lit_url( 'verify' ) ); ?>">Check a certificate</a></li></ul></nav>
+		<?php if ( $s['email'] || $s['phone'] ) : ?><div><b>Contact</b><ul><?php if ( $s['email'] ) : ?><li><a href="mailto:<?php echo esc_attr( antispambot( $s['email'] ) ); ?>"><?php echo esc_html( antispambot( $s['email'] ) ); ?></a></li><?php endif; ?><?php if ( $s['phone'] ) : ?><li><a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $s['phone'] ) ); ?>"><?php echo esc_html( $s['phone'] ); ?></a></li><?php endif; ?></ul></div><?php endif; ?>
+	</div>
+	<div class="foot-e"><span>&copy; <?php echo esc_html( wp_date( 'Y' ) . ' ' . $s['name'] ); ?></span><span class="foot-m">Powered by <img src="<?php echo esc_url( $s['partner_logo'] ? $s['partner_logo'] : LIT_URL . 'assets/spiritbreed.webp' ); ?>" alt="Spiritbreed Ministry" loading="lazy"></span></div>
+</div><div class="foot-w" aria-hidden="true"><?php echo esc_html( $s['short'] ); ?></div></footer><?php endif; ?>
 <script src="<?php echo esc_url( LIT_URL . 'assets/lit.js?v=' . LIT_VERSION . '.' . filemtime( LIT_DIR . 'assets/lit.js' ) ); ?>" defer data-cfasync="false"></script>
 </body>
 </html>

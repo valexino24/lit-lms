@@ -411,3 +411,14 @@ document.addEventListener('click', function (e) {
 	try { r = document.referrer ? new URL(document.referrer) : null; } catch (x) { r = null; }
 	if (r && r.origin === location.origin && r.pathname + r.search !== location.pathname + location.search && !/\/(login|register)\b/.test(r.pathname + r.search) && history.length > 1) { e.preventDefault(); history.back(); }
 });
+
+/* An eye on every password box, to check what was typed. */
+document.querySelectorAll('input[type=password]').forEach(function (i) {
+	var w = document.createElement('span'), b = document.createElement('button'), s = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="', eye = '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.200"/>';
+	w.className = 'pw'; i.before(w); w.append(i, b);
+	b.type = 'button'; b.innerHTML = s + 'on">' + eye + '</svg>' + s + 'off">' + eye + '<path d="M4 20L20 4"/></svg>';
+	function set(on) { i.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); b.title = on ? 'Hide password' : 'Show password'; }
+	i.setAttribute('autocapitalize', 'none'); i.setAttribute('spellcheck', 'false'); set(false);
+	b.addEventListener('click', function (e) { e.preventDefault(); set(i.type === 'password'); i.focus(); });
+	if (i.form) { i.form.addEventListener('submit', function () { set(false); }); }
+});

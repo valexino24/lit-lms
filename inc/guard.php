@@ -79,31 +79,40 @@ function lit_password_problem( $pass, $email = '', $name = '' ) {
 
 /* ---------- Logging in ---------- */
 
+/** One name per account, so tries count together whether the email, the user name or another spelling was typed. */
+function lit_login_key( $login ) { $u = lit_find_person( $login ); return $u ? 'id' . $u->ID : strtolower( trim( (string) $login ) ); }
+
 /** Slow down password guessing everywhere WordPress accepts one, not only on the LIT page. */
 add_filter( 'authenticate', function ( $user, $login ) {
 	if ( ! $login ) { return $user; }
-	if ( lit_too_many( 'login|' . strtolower( $login ), 8, 15, false ) || lit_too_many( 'login-any', 200, 15, false ) || lit_account_tries( $login ) >= 40 ) {
+	if ( lit_too_many( 'login|' . lit_login_key( $login ), 8, 15, false ) || lit_too_many( 'login-any', 200, 15, false ) || lit_account_tries( $login ) >= 40 ) {
 		return new WP_Error( 'lit_slow_down', 'Too many tries. Wait 15 minutes, or reset your password.' );
 	}
 	return $user;
 }, 99, 2 );
 
 add_action( 'wp_login_failed', function ( $login ) {
-	lit_too_many( 'login|' . strtolower( $login ), 8, 15 );
+	lit_too_many( 'login|' . lit_login_key( $login ), 8, 15 );
 	lit_too_many( 'login-any', 200, 15 );
 	// Counted per account as well, in case someone guesses from many addresses at once.
-	set_transient( 'lit_acct_' . md5( strtolower( $login ) ), lit_account_tries( $login ) + 1, HOUR_IN_SECONDS );
+	set_transient( 'lit_acct_' . md5( lit_login_key( $login ) ), lit_account_tries( $login ) + 1, HOUR_IN_SECONDS );
 } );
-add_action( 'wp_login', function ( $login, $user ) { delete_transient( 'lit_acct_' . md5( strtolower( $user->user_email ) ) ); }, 10, 2 );
+add_action( 'wp_login', function ( $login ) { lit_clear_tries( $login ); } );
 
-function lit_account_tries( $login ) { return (int) get_transient( 'lit_acct_' . md5( strtolower( $login ) ) ); }
+function lit_account_tries( $login ) { return (int) get_transient( 'lit_acct_' . md5( lit_login_key( $login ) ) ); }
+
+/** After a good login or a reset. */
+function lit_clear_tries( $login ) {
+	delete_transient( 'lit_acct_' . md5( lit_login_key( $login ) ) );
+	delete_transient( 'lit_rate_' . md5( 'login|' . lit_login_key( $login ) . '|' . ( $_SERVER['REMOTE_ADDR'] ?? '' ) ) ); // phpcs:ignore
+}
 
 /* ---------- Accounts that are switched off ---------- */
 
 function lit_is_off( $user_id ) { return (bool) get_user_meta( $user_id, 'lit_off', true ); }
 
 add_filter( 'wp_authenticate_user', function ( $user ) {
-	return ( $user instanceof WP_User && lit_is_off( $user->ID ) ) ? new WP_Error( 'lit_off', 'This account is switched off. Speak to an admin.' ) : $user;
+	return ( $user instanceof WP_User && lit_is_off( $user->ID ) ) ? new WP_Error( 'lit_off', 'This account is suspended. Speak to an admin.' ) : $user;
 } );
 // Password resets must not let a switched-off person back in.
 add_filter( 'allow_password_reset', function ( $ok, $id ) { return lit_is_off( $id ) ? false : $ok; }, 10, 2 );

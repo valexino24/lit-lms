@@ -231,11 +231,11 @@ function lit_thumb( $c, $minutes = 0, $sizes = '(max-width:47.99rem) 94vw, 24rem
 
 function lit_course_minutes( $id ) { return (int) lit_val( 'SELECT COALESCE(SUM(minutes),0) FROM {items} WHERE course_id = %d', $id ); }
 
-/** Someone's picture. Instructors without one get a friendly robot, students the first letter of their name. */
+/** Someone's picture. Instructors without one get an illustrated person, students the first letter of their name. */
 function lit_avatar( $id ) {
 	$pic = (string) get_user_meta( $id, 'lit_photo', true );
 	if ( $pic ) { return '<span class="face face-p">' . lit_pic( $pic, '4rem' ) . '</span>'; }
-	if ( lit_is_staff( $id ) ) { return '<span class="face face-r"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12V6.500M9 25v7M39 25v7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="6" r="2.600" fill="currentColor"/><rect x="12.500" y="13" width="23" height="24" rx="7.500" fill="currentColor"/><circle cx="19.300" cy="23" r="2.500" fill="#fff"/><circle cx="28.700" cy="23" r="2.500" fill="#fff"/><path d="M19.500 30.200c2.600 2 6.400 2 9 0" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></span>'; }
+	if ( lit_is_staff( $id ) ) { return '<span class="face face-p">' . lit_face( lit_face_no( $id ) ) . '</span>'; }
 	return '<span class="face">' . esc_html( mb_strtoupper( mb_substr( lit_name( $id ), 0, 1 ) ) ) . '</span>';
 }
 

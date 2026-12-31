@@ -16,7 +16,7 @@ $row   = function ( $k ) use ( $id ) {
 ?>
 <div class="wrap narrow">
 	<?php echo lit_goback( lit_url( 'students' ) ); // phpcs:ignore ?>
-	<div class="headrow"><h1><?php echo esc_html( lit_name( $id ) ); ?></h1><span class="tag tag-<?php echo esc_attr( $x->status[1] ); ?>"><?php echo esc_html( $x->status[2] ); ?></span></div>
+	<div class="headrow"><h1><?php echo esc_html( lit_name( $id ) ); ?></h1><?php if ( lit_is_off( $id ) ) : ?><span class="tag tag-failed">Suspended</span><?php endif; ?><span class="tag tag-<?php echo esc_attr( $x->status[1] ); ?>"><?php echo esc_html( $x->status[2] ); ?></span></div>
 	<p class="lede"><a href="mailto:<?php echo esc_attr( $u->user_email ); ?>"><?php echo esc_html( $u->user_email ); ?></a>. Last seen: <?php echo esc_html( lcfirst( lit_seen( $id ) ) ); ?>.</p>
 	<?php lit_pending( '', (int) $id ); ?>
 	<div class="todo"><div><b><?php echo (int) $x->percent; ?>%</b><span>completed</span></div><div><b><?php echo (int) $x->finished; ?></b><span>of <?php echo esc_html( lit_plural( count( $x->courses ), 'course' ) ); ?> finished</span></div><div><b><?php echo (int) $x->missed; ?></b><span>missed</span></div><div><b><?php echo null === $x->average ? 'None' : esc_html( lit_score( $x->average ) ); ?></b><span><?php echo null === $x->average ? 'marked yet' : 'average mark'; ?></span></div></div>
@@ -27,5 +27,5 @@ $row   = function ( $k ) use ( $id ) {
 	<?php $one = array_filter( $x->courses, function ( $k ) { return ! $k->e->path_id; } ); if ( $one ) : ?><section class="bweek lgroup"><header><div><h2>Single courses</h2></div></header><ul class="items"><?php foreach ( $one as $k ) { $row( $k ); } ?></ul></section><?php endif; ?>
 	<?php if ( ! $x->courses ) : ?><?php echo lit_empty( 'courses', 'Not on a course yet', $admin ? 'Once you approve them for a course or learning path, their progress will show here.' : 'Their progress will show here once they join one.', $admin ? array( 'See requests' => 'teach/requests' ) : array(), true ); // phpcs:ignore ?><?php endif; ?>
 	<?php if ( $asked ) : $w = count( array_filter( $asked, function ( $p ) { return ! $p->answered; } ) ); ?><p>Asked <?php echo esc_html( lit_plural( count( $asked ), 'question' ) . ( $w ? ', ' . $w . ' waiting for a reply' : ', all answered' ) ); ?>. <a href="<?php echo esc_url( lit_url( 'questions' ) ); ?>">Open questions</a></p><?php endif; ?>
-	<?php if ( $admin ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/people', array( 'find' => rawurlencode( $u->user_email ) ) ) ); ?>">Login, password and role</a></p><p><?php echo lit_delete_person_button( $id ); // phpcs:ignore ?></p><?php endif; ?>
+	<?php if ( $admin ) : ?><div class="acct"><?php echo lit_suspend_button( $id ) . lit_delete_person_button( $id ); // phpcs:ignore ?></div><?php endif; ?>
 </div>

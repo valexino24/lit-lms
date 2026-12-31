@@ -41,10 +41,10 @@ function lit_handle_post() {
 	$fn = 'lit_do_' . $action;
 	if ( ! function_exists( $fn ) ) { lit_stop( 'That form is not recognised.', 400 ); }
 	if ( ! wp_verify_nonce( lit_in( '_litnonce' ), 'lit_' . $action ) ) {
-		if ( in_array( $action, array( 'login', 'register' ), true ) ) { $GLOBALS['lit_error'] = 'This page had been open for a while. Please try again.'; return; }
+		if ( in_array( $action, array( 'login', 'register', 'forgot', 'reset' ), true ) ) { $GLOBALS['lit_error'] = 'This page had been open for a while. Please try again.'; return; }
 		lit_stop( 'This page had been open for too long, so nothing was saved. Go back, refresh the page and try again.', 403 );
 	}
-	if ( ! is_user_logged_in() && ! in_array( $action, array( 'login', 'register' ), true ) ) { lit_go( lit_url( 'login' ) ); }
+	if ( ! is_user_logged_in() && ! in_array( $action, array( 'login', 'register', 'forgot', 'reset' ), true ) ) { lit_go( lit_url( 'login' ) ); }
 	$fn();
 }
 
@@ -57,10 +57,12 @@ function lit_next_url( $user ) {
 
 function lit_do_login() {
 	$who  = trim( (string) lit_in( 'who' ) );
+	$u    = lit_find_person( $who );
+	if ( $u ) { $who = $u->user_login; }
 	$user = wp_signon( array( 'user_login' => $who, 'user_password' => (string) lit_in( 'pass' ), 'remember' => (bool) lit_in( 'remember' ) ), is_ssl() );
 	if ( is_wp_error( $user ) ) {
 		$known = array( 'lit_slow_down', 'lit_off' );
-		$GLOBALS['lit_error'] = in_array( $user->get_error_code(), $known, true ) ? $user->get_error_message() : 'That email and password do not match. Check them and try again.';
+		$GLOBALS['lit_error'] = in_array( $user->get_error_code(), $known, true ) ? $user->get_error_message() : 'That email and password do not match. Press the eye to check what you typed, or reset your password.';
 		return;
 	}
 	lit_go( lit_next_url( $user ) );
@@ -350,7 +352,7 @@ function lit_do_switch() {
 	if ( ! lit_can_edit_person( $id ) || get_current_user_id() === $id ) { lit_back( 'That account is managed in WordPress.', 'bad' ); }
 	$off = ! lit_is_off( $id );
 	lit_switch_account( $id, $off );
-	lit_back( lit_name( $id ) . ( $off ? ' has been logged out and cannot log in.' : ' can log in again.' ) );
+	lit_back( lit_name( $id ) . ( $off ? ' is suspended. They are logged out and cannot log in.' : ' can log in again.' ) );
 }
 
 function lit_do_message() {
@@ -619,7 +621,7 @@ function lit_do_add_person() {
 	$email = sanitize_email( lit_in( 'email' ) );
 	$role  = lit_in( 'role' );
 	if ( '' === $name || ! is_email( $email ) || ! in_array( $role, array( 'lit_instructor', 'lit_admin' ), true ) ) { lit_back( 'Enter a name and a working email address.', 'bad' ); }
-	if ( email_exists( $email ) ) { lit_back( 'There is already an account with that email. Find it in the list below.', 'bad' ); }
+	if ( email_exists( $email ) ) { lit_back( 'There is already an account with that email. Use another one, or delete that account first.', 'bad' ); }
 	$pass = wp_generate_password( 10, false );
 	$id   = lit_make_user( $name, $email, $pass, $role );
 	if ( is_wp_error( $id ) ) { lit_back( $id->get_error_message(), 'bad' ); }
@@ -627,20 +629,6 @@ function lit_do_add_person() {
 	$paths   = (array) lit_in( 'paths', array() );
 	if ( $courses || $paths ) { lit_approve( $id, $courses, get_current_user_id(), $paths ); }
 	lit_back( "Account made for $name. Send them these details now, because the password is not shown again. Email: $email  Password: $pass" );
-}
-
-function lit_do_set_role() {
-	lit_need( 'lit_manage' );
-	$id   = (int) lit_in( 'user_id' );
-	$role = lit_in( 'role' );
-	if ( ! lit_can_edit_person( $id ) || ! isset( lit_lit_roles()[ $role ] ) ) { lit_back( 'That account is managed in WordPress.', 'bad' ); }
-	if ( get_current_user_id() === $id ) { lit_back( 'You cannot change your own role.', 'bad' ); }
-	$u = get_userdata( $id );
-	foreach ( array_keys( lit_lit_roles() ) as $r ) { $u->remove_role( $r ); }
-	$u->add_role( $role );
-	if ( 'lit_student' === $role ) { lit_delete( 'editors', array( 'user_id' => $id ) ); }
-	if ( 'lit_student' !== $role ) { delete_user_meta( $id, 'lit_waiting' ); }
-	lit_back( $u->display_name . ' is now: ' . lit_lit_roles()[ $role ] . '.' );
 }
 
 /** Admins only. Removes the account and everything tied to it, so the same email can sign up again. */
@@ -666,15 +654,6 @@ function lit_delete_person_button( $id ) {
 	if ( ! current_user_can( 'lit_manage' ) || get_current_user_id() === (int) $id || ! lit_can_edit_person( $id ) ) { return ''; }
 	$n = lit_name( $id );
 	return lit_button( 'delete_person', array( 'user_id' => $id ), 'Delete account', 'btn-link danger', lit_is_staff( $id ) ? 'This deletes ' . $n . '’s account and cannot be undone. Their students, courses and answers stay, and you will need to choose another instructor. They can be added again with the same email.' : 'This deletes ' . $n . '’s account, progress, work and certificates, and cannot be undone. They can sign up again with the same email.' );
-}
-
-function lit_do_new_password() {
-	lit_need( 'lit_manage' );
-	$id = (int) lit_in( 'user_id' );
-	if ( ! lit_can_edit_person( $id ) || get_current_user_id() === $id ) { lit_back( 'That account is managed in WordPress.', 'bad' ); }
-	$pass = wp_generate_password( 10, false );
-	wp_set_password( $pass, $id );
-	lit_back( 'New password for ' . lit_name( $id ) . ": $pass  Send it to them now, because it is not shown again." );
 }
 
 /* ---------- Requests (admins and instructors) ---------- */

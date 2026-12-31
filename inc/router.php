@@ -67,7 +67,7 @@ function lit_route( $path ) {
 		lit_view( 'mail-off', array( 'done' => (bool) get_user_meta( $u, 'lit_mail_off', true ) ) );
 		return;
 	}
-	if ( in_array( $page, array( 'login', 'register' ), true ) ) {
+	if ( in_array( $page, array( 'login', 'register', 'forgot', 'reset' ), true ) ) {
 		if ( $in ) { lit_go( lit_landing_for() ); }
 		lit_view( 'account', array( 'mode' => $page ) );
 		return;
@@ -149,13 +149,14 @@ function lit_route( $path ) {
 			else { $x = 'course' === $sub ? null : lit_row( 'item' === $sub ? 'items' : 'weeks', $id ); lit_need_edit( lit_row( 'courses', 'course' === $sub ? $id : ( $x ? $x->course_id : 0 ) ) ); }
 		}
 		if ( '' === $sub ) { lit_view( 'manage-home' ); return; }
+		if ( 'people' === $sub ) { lit_go( lit_url( 'students' ) ); } // An older page.
 		if ( 'pages' === $sub ) {
 			$slug = $p[2] ?? '';
 			if ( $slug && ! isset( lit_site()['pages'][ $slug ] ) ) { lit_stop( 'That page no longer exists.', 404 ); }
 			lit_view( $slug ? 'manage-page' : 'manage-pages', array( 'slug' => $slug ) );
 			return;
 		}
-		if ( in_array( $sub, array( 'history', 'courses', 'paths', 'newpath', 'people', 'instructors', 'certificates', 'settings', 'new', 'import' ), true ) ) { lit_view( 'manage-' . $sub ); return; }
+		if ( in_array( $sub, array( 'history', 'courses', 'paths', 'newpath', 'instructors', 'certificates', 'settings', 'new', 'import' ), true ) ) { lit_view( 'manage-' . $sub ); return; }
 		if ( 'certificate' === $sub ) {
 			$x = lit_row( 'paths', $id );
 			if ( ! $x ) { lit_stop( 'That learning path no longer exists.', 404 ); }
