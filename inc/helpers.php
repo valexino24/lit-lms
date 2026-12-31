@@ -26,6 +26,7 @@ function lit_default_settings() {
 		'primary'   => '#7A1230',
 		'accent'    => '#F2B01E',
 		'logo'      => '',
+		'door_image' => '', // Beside the log in and sign-up forms. Empty shows a built-in photo.
 		'photos'    => array( '', '', '' ),
 		'access'    => 'approval', // approval, private or open. See inc/approval.php.
 		'home'      => 0,

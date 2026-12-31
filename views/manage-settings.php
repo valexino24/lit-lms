@@ -28,6 +28,8 @@ $demo = get_option( 'lit_demo' );
 		<label>Main colour<input type="color" name="primary" value="<?php echo esc_attr( $s['primary'] ); ?>"><small>Choose one dark enough for white text.</small></label>
 		<label>Logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>Replaces the built-in LIT logo. It sits on white.</small></label>
 		<?php if ( $s['logo'] ) : ?><div class="thumb"><img src="<?php echo esc_url( $s['logo'] ); ?>" alt=""><label class="tick"><input type="checkbox" name="clear_logo" value="1"> Remove</label></div><?php endif; ?>
+		<label>Log in and sign-up picture<input type="file" name="door_image" accept="image/png,image/jpeg,image/webp"><small>Shown beside the form on computers. It is made smaller for you.</small></label>
+		<?php if ( $s['door_image'] ) : ?><div class="thumb"><?php echo lit_pic( $s['door_image'], '12rem' ); // phpcs:ignore ?><label class="tick"><input type="checkbox" name="clear_door_image" value="1"> Remove</label></div><?php endif; ?>
 		<h2>Email</h2>
 		<label>Send emails from<input type="email" name="from_email" value="<?php echo esc_attr( $s['from_email'] ); ?>" placeholder="<?php echo esc_attr( lit_from_email() ); ?>"><small>Use an address that ends in <?php echo esc_html( preg_replace( '/^www\./', '', wp_parse_url( home_url(), PHP_URL_HOST ) ) ); ?>, and create that mailbox with your hosting so replies arrive. Other addresses go to spam.</small></label>
 		<label class="short">Emails sent every five minutes<input type="number" name="mail_rate" min="1" max="100" value="<?php echo (int) $s['mail_rate']; ?>"><small>Hosts limit emails each hour. 10 here means up to 120 an hour.</small></label>

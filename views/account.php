@@ -14,7 +14,7 @@ elseif ( 'reset' === $mode ) { $h = $who ? 'Choose a new password' : 'This link 
 else { $h = 'Log in to start learning'; $say = 'Welcome back to ' . $s['name'] . '. Your lessons are right where you left them.'; }
 lit_set( $h, 'account' );
 ?>
-<div class="doors"><div class="door-p"><?php echo lit_pic( $new ? 'photo:together' : 'photo:listening', '(max-width:60rem) 1px, 34rem' ); // phpcs:ignore ?></div>
+<div class="doors"><div class="door-p"><?php echo lit_pic( $s['door_image'] ? $s['door_image'] : 'photo:together', '(max-width:59.99rem) 1px, 36rem' ); // phpcs:ignore ?></div>
 <div class="door panel">
 	<h1><?php echo esc_html( $h ); ?></h1>
 	<p class="lede"><?php echo esc_html( $say ); ?></p>

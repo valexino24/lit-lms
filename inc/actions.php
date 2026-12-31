@@ -706,7 +706,7 @@ function lit_change_settings( $d, $via = 'site', $by = 0 ) {
 	if ( isset( $d['email_rule'] ) ) { $s['email_rule'] = lit_pick( $d['email_rule'], array( 'gmail', 'gmail_work', 'any' ), $s['email_rule'] ); }
 	if ( isset( $d['mail_rate'] ) ) { $s['mail_rate'] = min( 100, max( 1, (int) $d['mail_rate'] ) ); }
 	foreach ( array( 'home', 'verify' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = $d[ $k ] ? 1 : 0; } }
-	foreach ( array( 'logo', 'signature', 'partner_logo' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = esc_url_raw( $d[ $k ], array( 'http', 'https' ) ); } }
+	foreach ( array( 'logo', 'signature', 'partner_logo', 'door_image' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = esc_url_raw( $d[ $k ], array( 'http', 'https' ) ); } }
 	if ( $s !== $old ) {
 		lit_remember( 'settings', 0, 'Changed settings', $old, $via, $by );
 		update_option( 'lit_settings', $s );
@@ -727,7 +727,7 @@ function lit_do_save_settings() {
 	$d = array( 'home' => (bool) lit_in( 'home' ), 'verify' => (bool) lit_in( 'verify' ) );
 	foreach ( array( 'name', 'short', 'email', 'phone', 'primary', 'access', 'email_rule', 'mail_rate', 'from_email' ) as $k ) { $d[ $k ] = lit_in( $k ); }
 	$new = '';
-	foreach ( array( 'logo' ) as $k ) {
+	foreach ( array( 'logo', 'door_image' ) as $k ) {
 		if ( lit_in( 'clear_' . $k ) ) { $d[ $k ] = ''; }
 		$one = lit_picture( $k );
 		if ( is_wp_error( $one ) ) { $new = $one; } elseif ( $one ) { $d[ $k ] = $one; }
