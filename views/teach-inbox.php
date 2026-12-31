@@ -12,7 +12,7 @@ $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by
 	<p class="lede"><?php echo $wait ? esc_html( lit_plural( count( $wait ), 'piece' ) . ' of work waiting, oldest first.' ) : 'Work your students hand in.'; ?></p>
 	<?php $asks = count( lit_open_questions( $uid ) ); if ( $asks ) : ?><p class="flag"><?php echo esc_html( lit_plural( $asks, 'student question needs', 'student questions need' ) ); ?> a reply. <a href="<?php echo esc_url( lit_url( 'questions', array( 'show' => 'wait' ) ) ); ?>">Open questions</a></p><?php endif; ?>
 	<?php // phpcs:disable
-	if ( ! $all && ! lit_val( 'SELECT COUNT(*) FROM {groups} WHERE instructor_id = %d', $uid ) ) { echo lit_empty( 'groups', 'You are not in a learning group yet', 'An admin will give you a learning path or course to teach. Work from your students will then arrive here.', array( 'Look through the courses' => 'courses' ) ); }
+	if ( ! $all && ! lit_val( 'SELECT COUNT(*) FROM {groups} WHERE instructor_id = %d', $uid ) ) { echo lit_empty( 'groups', 'You are not teaching anything yet', 'An admin will give you a learning path or course to teach. Work from your students will then arrive here.', array( 'Look through the courses' => 'courses' ) ); }
 	elseif ( ! $wait ) { echo lit_empty( 'marking', $done ? 'All caught up' : 'No work to mark yet', $done ? 'Everything handed in has been marked.' : 'Assignments and written answers arrive here as students hand them in, oldest first.', $all ? array( 'See students' => 'students' ) : array( 'See my students' => 'students' ), (bool) $done ); }
 	// phpcs:enable ?>
 	<?php foreach ( array( array( $wait, '' ), array( $done, 'Recently marked' ) ) as list( $rows, $head ) ) : if ( ! $rows ) { continue; } ?>
@@ -21,7 +21,7 @@ $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by
 	<?php foreach ( $rows as $x ) : ?>
 		<li><a href="<?php echo esc_url( lit_url( 'teach/work/' . $x->id ) ); ?>">
 			<span class="dot"><?php echo lit_icon( $x->type ); // phpcs:ignore ?></span>
-			<span class="what"><b><?php echo esc_html( lit_name( $x->user_id ) ); ?></b><small><?php echo esc_html( $x->item_title ); ?><br><?php echo esc_html( $x->course_title . ( $x->group_name ? ', ' . $x->group_name : ', no group' ) ); ?></small></span>
+			<span class="what"><b><?php echo esc_html( lit_name( $x->user_id ) ); ?></b><small><?php echo esc_html( $x->item_title ); ?><br><?php echo esc_html( $x->course_title . '' ); ?></small></span>
 			<?php echo 'submitted' === $x->status ? '<span class="when">' . esc_html( human_time_diff( $x->submitted_at ) ) . ' ago</span>' : lit_tag( 'returned' === $x->status ? 'returned' : 'marked' ) . '<b class="num">' . esc_html( lit_score( $x->score ) ) . '</b>'; // phpcs:ignore ?>
 		</a></li>
 	<?php endforeach; ?>

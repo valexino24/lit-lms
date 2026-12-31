@@ -689,7 +689,8 @@ main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}
 	.cpage{display:flex;flex-direction:column;align-items:stretch;gap:0}
 	.cmain{display:contents}
 	.cmain>*{order:2}
-	.cmain>h1,.cmain>.by,.cmain>.flag,.cmain>.flash,.cmain>.lede{order:0}
+	.cmain>.goback,.cmain>.assigned,.cmain>h1,.cmain>.by,.cmain>.flag,.cmain>.flash,.cmain>.lede{order:0}
+	.cmain>.assigned,.cmain>.goback{align-self:flex-start}
 	.cside{order:3;margin-top:1.5rem}
 }
 @media (max-width:63.99rem){.side:has(>:nth-child(7)){overflow-x:auto;scrollbar-width:none}.side:has(>:nth-child(7)) a{flex:0 0 4.6rem}}
@@ -787,3 +788,19 @@ main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}
 	.empty .acts>.btn:only-child,.headrow .acts>.btn:only-child,.cta-box .acts>.btn:only-child{flex:0 1 auto;padding-inline:1.4rem}
 	.s-hero .acts>.btn{white-space:nowrap}
 }
+
+/* Instructor pictures */
+.face-p{overflow:hidden;background:var(--tint2)}
+.face-p img{width:100%;height:100%;object-fit:cover;display:block}
+.face-r svg{width:78%;height:78%;color:var(--main)}
+.assigned{display:inline-flex;align-items:center;gap:.75rem;margin:.5rem 0 1rem;padding:.55rem 1.1rem .55rem .6rem;background:#fff;border:1px solid var(--line);border-radius:99rem;color:var(--ink);max-width:100%}
+.assigned .face{width:2.75rem;height:2.75rem}
+.assigned p{margin:0;display:grid;line-height:1.3;max-width:none;font-size:1rem}
+.assigned small{color:var(--soft)}
+.assigned b{overflow-wrap:anywhere}
+.reply .meta .face{width:1.75rem;height:1.75rem;display:inline-grid;vertical-align:middle;margin-right:.45rem}
+.photo{display:flex;align-items:center;gap:1rem}
+.photo .face{width:4rem;height:4rem}
+.photo label{flex:1;min-width:0}
+.named{display:flex;align-items:center;gap:.75rem}
+.named .face{width:3rem;height:3rem}

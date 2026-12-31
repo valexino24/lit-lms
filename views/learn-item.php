@@ -21,6 +21,7 @@ $can = ! $preview && $st->submit;
 	<div class="item">
 	<?php echo lit_goback( $back, false ); // phpcs:ignore ?><p class="meta"><?php echo esc_html( $c->title ); ?><span>Week <?php echo (int) $no; ?></span></p>
 	<h1><?php echo esc_html( $i->title ); ?></h1>
+	<?php if ( ! $preview && $e && $e->group_id ) { echo lit_assigned( (int) lit_val( 'SELECT instructor_id FROM {groups} WHERE id = %d', $e->group_id ) ); } // phpcs:ignore ?>
 	<p class="meta"><?php echo esc_html( lit_type_name( $i->type ) ); ?><?php echo $i->minutes ? '<span>' . esc_html( lit_plural( $i->minutes, 'minute' ) ) . '</span>' : ''; ?></p>
 	<?php if ( lit_can_edit( $c, $uid ) ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/item/' . $i->id ) ); ?>">Edit this <?php echo esc_html( strtolower( lit_type_name( $i->type ) ) ); ?></a></p><?php endif; ?>
 	<?php if ( trim( wp_strip_all_tags( $i->body ) ) ) : ?><div class="prose"><?php echo lit_clean_html( $i->body ); // phpcs:ignore ?></div><?php endif; ?>

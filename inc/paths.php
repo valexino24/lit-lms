@@ -452,36 +452,6 @@ function lit_do_path_assign() {
 	lit_back( lit_plural( $n, 'student is', 'students are' ) . ' now with ' . lit_name( $t ) . '.', 'ok', 'students' );
 }
 
-/** Students with working accounts who are not on a path yet. */
-function lit_path_others( $p ) {
-	$out = array();
-	foreach ( get_users( array( 'capability' => 'lit_learn', 'fields' => 'ID', 'number' => 2000 ) ) as $id ) { if ( ! lit_is_staff( $id ) && ! lit_is_off( $id ) && ! lit_unverified( $id ) && ! lit_member( $p->id, $id ) ) { $out[] = (int) $id; } }
-	return $out;
-}
-
-function lit_do_path_add_student() {
-	lit_need( 'lit_manage' );
-	$p = lit_row( 'paths', (int) lit_in( 'path_id' ) );
-	if ( ! $p ) { lit_back(); }
-	if ( 'published' !== $p->status ) { lit_back( 'Publish the learning path before adding students.', 'bad' ); }
-	if ( lit_in( 'everyone' ) ) {
-		$all = lit_path_others( $p );
-		foreach ( $all as $id ) { lit_path_enrol( $p, $id ); }
-		lit_back( lit_plural( count( $all ), 'student was', 'students were' ) . ' added to the learning path.', 'ok', 'students' );
-	}
-	$n    = 0;
-	$miss = array();
-	foreach ( array_slice( array_unique( preg_split( '/[\s,;]+/', (string) lit_in( 'email' ), -1, PREG_SPLIT_NO_EMPTY ) ), 0, 200 ) as $x ) {
-		$u = get_user_by( 'email', sanitize_email( $x ) );
-		if ( ! $u || ! $u->has_cap( 'lit_learn' ) ) { $miss[] = sanitize_text_field( $x ) . ' has no account'; continue; }
-		if ( lit_is_staff( $u->ID ) ) { $miss[] = $u->display_name . ' is staff, not a student'; continue; }
-		lit_path_enrol( $p, $u->ID, (int) lit_in( 'instructor_id' ) );
-		$n++;
-	}
-	if ( $miss ) { lit_back( ( $n ? lit_plural( $n, 'student' ) . ' added. ' : '' ) . 'Not added: ' . implode( '; ', $miss ) . '. New people can be given a login under Students.', 'bad', 'students' ); }
-	lit_back( lit_plural( $n, 'student' ) . ' added to the learning path.', 'ok', 'students' );
-}
-
 function lit_do_path_student() {
 	lit_need( 'lit_manage' );
 	$m = lit_row( 'path_members', (int) lit_in( 'member_id' ) );

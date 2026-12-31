@@ -338,7 +338,7 @@ function lit_do_grade() {
 function lit_do_pause() {
 	lit_need( 'lit_teach' );
 	$e = lit_row( 'enrolments', (int) lit_in( 'enrolment_id' ) );
-	if ( ! $e || ! lit_can_mark( $e->course_id, $e->user_id, get_current_user_id() ) ) { lit_stop( 'That student is not in your groups.', 403 ); }
+	if ( ! $e || ! lit_can_mark( $e->course_id, $e->user_id, get_current_user_id() ) ) { lit_stop( 'That is not one of your students.', 403 ); }
 	lit_update( 'enrolments', array( 'paused_at' => $e->paused_at ? 0 : time() ), $e->id );
 	lit_back( lit_name( $e->user_id ) . ( $e->paused_at ? ' can use this course again.' : ' can no longer open this course.' ) );
 }
@@ -423,6 +423,12 @@ function lit_do_profile() {
 	if ( mb_strlen( $name ) < 2 || preg_match( '~https?:|www\.~i', $name ) ) { lit_back( 'Enter your full name.', 'bad' ); }
 	wp_update_user( array( 'ID' => $u->ID, 'display_name' => $name, 'first_name' => strtok( $name, ' ' ), 'last_name' => trim( (string) strstr( $name, ' ' ) ) ) );
 	if ( lit_in( 'mail' ) ) { delete_user_meta( $u->ID, 'lit_mail_off' ); } else { update_user_meta( $u->ID, 'lit_mail_off', 1 ); }
+	if ( lit_is_staff( $u->ID ) ) {
+		if ( lit_in( 'clear_photo' ) ) { delete_user_meta( $u->ID, 'lit_photo' ); }
+		$pic = lit_picture( 'photo' );
+		if ( is_wp_error( $pic ) ) { lit_back( $pic->get_error_message(), 'bad' ); }
+		if ( $pic ) { update_user_meta( $u->ID, 'lit_photo', $pic ); }
+	}
 	lit_back( 'Saved.' );
 }
 
@@ -565,53 +571,6 @@ function lit_do_import_course() {
 
 /* ---------- Admins: groups and students ---------- */
 
-function lit_do_save_group() {
-	lit_need( 'lit_manage' );
-	$name = mb_substr( sanitize_text_field( lit_in( 'name' ) ), 0, 120 );
-	$ins  = (int) lit_in( 'instructor_id' );
-	if ( '' === $name ) { lit_back( 'Give the group a name.', 'bad' ); }
-	if ( $ins && ! user_can( $ins, 'lit_teach' ) ) { $ins = 0; }
-	$row = array( 'name' => $name, 'instructor_id' => $ins );
-	if ( (int) lit_in( 'group_id' ) ) { lit_update( 'groups', $row, (int) lit_in( 'group_id' ) ); }
-	elseif ( lit_row( 'courses', (int) lit_in( 'course_id' ) ) ) { lit_insert( 'groups', $row + array( 'course_id' => (int) lit_in( 'course_id' ) ) ); }
-	lit_back( 'Group saved.' );
-}
-
-function lit_do_delete_group() {
-	lit_need( 'lit_manage' );
-	$id = (int) lit_in( 'group_id' );
-	lit_update( 'enrolments', array( 'group_id' => 0 ), array( 'group_id' => $id ) );
-	lit_delete( 'groups', array( 'id' => $id ) );
-	lit_back( 'Group deleted. Its students are still on the course.' );
-}
-
-/** Admins: put ticked students on a course or a learning path. */
-function lit_do_group_add() {
-	lit_need( 'lit_manage' );
-	list( $kind, $id ) = array_pad( explode( '-', (string) lit_in( 'group' ) ), 2, 0 );
-	$n   = 0;
-	$bad = '';
-	foreach ( array_slice( array_unique( array_map( 'intval', (array) lit_in( 'students', array() ) ) ), 0, 500 ) as $u ) {
-		$r = 'path' === $kind ? lit_approve( $u, array(), get_current_user_id(), array( (int) $id ) ) : lit_approve( $u, array( (int) $id ), get_current_user_id() );
-		if ( is_wp_error( $r ) ) { $bad = $r->get_error_message(); } else { $n++; }
-	}
-	if ( ! $n ) { lit_back( $bad ? $bad : 'Tick at least one student first.', 'bad' ); }
-	$x = lit_row( 'path' === $kind ? 'paths' : 'courses', (int) $id );
-	lit_back( lit_plural( $n, 'student is', 'students are' ) . ' on ' . $x->title . '.' );
-}
-
-function lit_do_add_student() {
-	lit_need( 'lit_manage' );
-	$c = lit_row( 'courses', (int) lit_in( 'course_id' ) );
-	if ( $c && ! lit_can_preview( $c, get_current_user_id() ) ) { lit_stop( 'You do not teach a group on that course.', 403 ); }
-	$u = get_user_by( 'email', sanitize_email( lit_in( 'email' ) ) );
-	if ( ! $c ) { lit_back(); }
-	if ( ! $u ) { lit_back( 'Nobody has an account with that email. Ask an admin to make them one.', 'bad' ); }
-	$r = lit_approve( $u->ID, array( $c->id ), get_current_user_id() );
-	if ( is_wp_error( $r ) ) { lit_back( 'published' === $c->status ? $r->get_error_message() : 'Publish the course before adding students.', 'bad' ); }
-	lit_back( $u->display_name . ' is on the course.' );
-}
-
 function lit_do_save_enrolment() {
 	lit_need( 'lit_manage' );
 	$e = lit_row( 'enrolments', (int) lit_in( 'enrolment_id' ) );
@@ -659,7 +618,7 @@ function lit_do_add_person() {
 	$name  = sanitize_text_field( lit_in( 'name' ) );
 	$email = sanitize_email( lit_in( 'email' ) );
 	$role  = lit_in( 'role' );
-	if ( '' === $name || ! is_email( $email ) || ! isset( lit_lit_roles()[ $role ] ) ) { lit_back( 'Enter a name and a working email address.', 'bad' ); }
+	if ( '' === $name || ! is_email( $email ) || ! in_array( $role, array( 'lit_instructor', 'lit_admin' ), true ) ) { lit_back( 'Enter a name and a working email address.', 'bad' ); }
 	if ( email_exists( $email ) ) { lit_back( 'There is already an account with that email. Find it in the list below.', 'bad' ); }
 	$pass = wp_generate_password( 10, false );
 	$id   = lit_make_user( $name, $email, $pass, $role );
@@ -716,30 +675,6 @@ function lit_do_new_password() {
 	$pass = wp_generate_password( 10, false );
 	wp_set_password( $pass, $id );
 	lit_back( 'New password for ' . lit_name( $id ) . ": $pass  Send it to them now, because it is not shown again." );
-}
-
-/** Make logins for several people at once, one per line: Name, email */
-function lit_do_add_people() {
-	lit_need( 'lit_manage' );
-	$courses = array_map( 'intval', (array) lit_in( 'courses', array() ) );
-	$paths   = array_map( 'intval', (array) lit_in( 'paths', array() ) );
-	$made = array();
-	$bad  = array();
-	foreach ( array_slice( preg_split( '/\r?\n/', (string) lit_in( 'people' ) ), 0, 200 ) as $line ) {
-		if ( '' === trim( $line ) ) { continue; }
-		if ( ! preg_match( '/([^\s,;<>\t]+@[^\s,;<>\t]+)/', $line, $m ) || ! is_email( $m[1] ) ) { $bad[] = trim( $line ) . ' (no email)'; continue; }
-		$email = sanitize_email( $m[1] );
-		$name  = sanitize_text_field( trim( str_replace( $m[1], '', $line ), " \t,;<>-" ) );
-		if ( email_exists( $email ) ) { $bad[] = $email . ' (already has an account)'; continue; }
-		$pass = wp_generate_password( 10, false );
-		$id   = lit_make_user( $name ? $name : strstr( $email, '@', true ), $email, $pass, 'lit_student' );
-		if ( is_wp_error( $id ) ) { $bad[] = $email; continue; }
-		if ( $courses || $paths ) { lit_approve( $id, $courses, get_current_user_id(), $paths ); }
-		$made[] = array( lit_name( $id ), $email, $pass );
-	}
-	if ( $made ) { set_transient( 'lit_new_logins_' . get_current_user_id(), $made, 600 ); }
-	if ( $bad ) { lit_back( 'Not added: ' . implode( '; ', $bad ), 'bad' ); }
-	lit_back( $made ? '' : 'Write one person on each line, with their email address.', 'bad' );
 }
 
 /* ---------- Requests (admins and instructors) ---------- */

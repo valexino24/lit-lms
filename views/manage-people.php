@@ -9,7 +9,7 @@ $name = function ( $u ) { if ( $u->has_cap( 'lit_manage' ) ) { return 'lit_admin
 <div class="wrap">
 	<?php echo lit_goback( lit_url( 'students' ) ); // phpcs:ignore ?>
 	<h1>Logins and roles</h1>
-	<?php require LIT_DIR . 'views/part-makelogins.php'; require LIT_DIR . 'views/part-addstaff.php'; ?>
+	<?php require LIT_DIR . 'views/part-addstaff.php'; ?>
 	<form method="get" class="bar" action="<?php echo esc_url( lit_url( 'manage/people' ) ); ?>"><?php if ( isset( $_GET['lit'] ) ) : ?><input type="hidden" name="lit" value="manage/people"><?php endif; // phpcs:ignore ?><label>Find by name or email<input type="search" name="find" value="<?php echo esc_attr( $find ); ?>"></label><button class="btn btn-line">Search</button></form>
 	<ul class="items list">
 	<?php foreach ( $q->get_results() as $u ) : $rl = $name( $u ); $ok = lit_can_edit_person( $u->ID ) && get_current_user_id() !== $u->ID; ?>

@@ -9,13 +9,13 @@ $menu   = array();
 if ( current_user_can( 'lit_manage' ) ) {
 	$menu = array(
 		array( 'manage', 'Overview', 'home' ),
-		array( 'manage/courses', 'Courses', 'book', 1 ), array( 'manage/paths', 'Paths', 'cap' ), array( 'teach/students', 'Learning groups', 'people' ), array( 'manage/certificates', 'Certificates', 'exam' ),
+		array( 'manage/courses', 'Courses', 'book', 1 ), array( 'manage/paths', 'Paths', 'cap' ), array( 'manage/certificates', 'Certificates', 'exam' ),
 		array( 'students', 'Students', 'people', 1 ), array( 'manage/instructors', 'Instructors', 'people' ), array( 'teach/requests', 'Requests', 'approve' ),
 		array( 'teach', 'Marking', 'inbox', 1 ), array( 'questions', 'Questions', 'feedback' ), array( 'teach/message', 'Messages', 'bell' ),
 		array( 'manage/pages', 'Website', 'browse', 1 ), array( 'manage/settings', 'Settings', 'gear' ),
 	);
 } elseif ( current_user_can( 'lit_teach' ) ) {
-	$menu = array( array( 'teach', 'Marking', 'inbox' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'questions', 'Questions', 'feedback' ), array( 'students', 'My students', 'people' ), array( 'teach/students', 'Learning groups', 'cap' ), array( 'courses', 'Courses', 'book' ) );
+	$menu = array( array( 'teach', 'Marking', 'inbox' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'questions', 'Questions', 'feedback' ), array( 'students', 'My students', 'people' ), array( 'teach/students', 'My courses', 'cap' ), array( 'courses', 'All courses', 'book' ) );
 	if ( lit_val( 'SELECT id FROM {editors} WHERE user_id = %d LIMIT 1', $user->ID ) ) { $menu[] = array( 'teach/editing', 'Editing', 'assignment' ); }
 	// Someone who was a student before they became an instructor can still reach their old courses.
 	if ( lit_val( 'SELECT id FROM {enrolments} WHERE user_id = %d LIMIT 1', $user->ID ) ) { $menu[] = array( 'learn', 'My learning', 'cap' ); }
@@ -24,11 +24,11 @@ if ( current_user_can( 'lit_manage' ) ) {
 }
 $active = '';
 foreach ( $menu as $m ) { if ( $here === $m[0] || ( 0 === strpos( $here, $m[0] . '/' ) && 'manage' !== $m[0] ) ) { if ( strlen( $m[0] ) > strlen( $active ) ) { $active = $m[0]; } } }
-if ( ! $active && current_user_can( 'lit_manage' ) && preg_match( '~^(teach/report|manage/(course|item|add|groups|new|import)|learn|courses)~', $here ) ) { $active = 'manage/courses'; }
+if ( ! $active && current_user_can( 'lit_manage' ) && preg_match( '~^(teach/report|manage/(course|item|add|new|import)|teach/students/|learn|courses)~', $here ) ) { $active = 'manage/courses'; }
 if ( current_user_can( 'lit_manage' ) && preg_match( '~^(manage/(path/|newpath)|paths/)~', $here ) ) { $active = 'manage/paths'; }
 if ( ! $active && current_user_can( 'lit_teach' ) && ! current_user_can( 'lit_manage' ) && preg_match( '~^(paths/|learn/)~', $here ) ) { $active = 'courses'; }
 if ( current_user_can( 'lit_teach' ) && ! current_user_can( 'lit_manage' ) && preg_match( '~^manage/~', $here ) ) { $active = 'teach/editing'; }
-if ( current_user_can( 'lit_manage' ) ) { if ( 0 === strpos( $here, 'manage/people' ) ) { $active = 'students'; } if ( 0 === strpos( $here, 'manage/certificate' ) ) { $active = 'manage/certificates'; } }
+if ( current_user_can( 'lit_manage' ) ) { if ( 0 === strpos( $here, 'manage/people' ) ) { $active = 'students'; } if ( 0 === strpos( $here, 'manage/instructor' ) ) { $active = 'manage/instructors'; } if ( 0 === strpos( $here, 'manage/certificate' ) ) { $active = 'manage/certificates'; } }
 $count = array();
 if ( current_user_can( 'lit_teach' ) ) { $count['teach/requests'] = count( lit_waiting_list( $user->ID ) ); $count['questions'] = count( lit_open_questions( $user->ID ) ); }
 elseif ( $user->ID && 'questions' !== $here ) { $count['questions'] = lit_new_replies( $user->ID ); }

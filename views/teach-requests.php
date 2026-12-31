@@ -9,7 +9,7 @@ $paths   = lit_assignable_paths( get_current_user_id() );
 <div class="wrap">
 	<h1>Requests</h1>
 	<p class="lede"><?php echo $list ? ( $admin ? 'Approve or decline each request. Approved students can start straight away.' : 'Students who asked to join your courses. An admin approves or declines them.' ) : ( $admin ? 'New sign-ups and course requests appear here for you to approve.' : 'Students who ask to join your courses appear here until an admin approves them.' ); ?></p>
-	<?php if ( $admin && $list && ! $courses && ! $paths ) : ?><p class="flag"><?php echo $admin ? 'Publish a course first, so you have somewhere to put people.' : 'You do not have a group on a published course yet, so an admin needs to handle these.'; ?></p><?php endif; ?>
+	<?php if ( $admin && $list && ! $courses && ! $paths ) : ?><p class="flag"><?php echo $admin ? 'Publish a course first, so you have somewhere to put people.' : ''; ?></p><?php endif; ?>
 	<?php if ( ! $list ) { echo lit_empty( 'requests', 'Nobody is waiting', $admin ? 'When someone signs up or asks for a course, you can approve or decline them here.' : 'When a student asks to join one of your courses, you will see their name here.', array( 'See students' => 'students' ) ); } // phpcs:ignore ?>
 	<?php lit_pending(); ?>
 	<?php $rest = $list; if ( $admin && $rest ) : $new = array_filter( $rest, function ( $w ) { return ! $w->paths && ! $w->courses; } ); ?>

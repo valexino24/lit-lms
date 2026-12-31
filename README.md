@@ -78,3 +78,7 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 - Only admins approve or decline (`lit_do_approve`, `lit_do_decline`, field `one` = path-1 / course-3). `lit_pending()` shows the list on Students, Requests, the path, Learning groups and Overview. Instructors see it without buttons.
 - `lit_goback()` replaces breadcrumbs. `data-back` in lit.js goes to the previous page, or to the given address after a save.
 - `lit_do_delete_person`: admins delete students and instructors. An instructor's answers and uploaded pictures are kept.
+
+## 3.11.0
+- No learning groups and no adding students by hand. Students enroll, admins approve.
+- Instructors are set on the course (`lit_save_course_team`), on the path, or on the instructor's own page (`manage/instructor/ID`, `lit_do_teach_list`). {groups} is only the hidden link between an instructor and their students.

@@ -7,7 +7,7 @@ lit_set( $new ? 'Create your account' : 'Log in', 'account' );
 ?>
 <div class="door panel">
 	<h1><?php echo $new ? 'Create your account' : 'Log in'; ?></h1>
-	<?php if ( $new && lit_new_accounts_wait() ) : ?><p class="lede"><?php echo 'manual' === lit_settings( 'access' ) ? 'After you sign up, an admin or instructor adds you to your course.' : 'An admin or instructor approves new accounts before you can start learning.'; ?></p><?php endif; ?>
+	<?php if ( $new && lit_new_accounts_wait() ) : ?><p class="lede"><?php echo 'manual' === lit_settings( 'access' ) ? 'After you sign up, an admin or instructor adds you to your course.' : 'An admin approves new accounts before you can start learning.'; ?></p><?php endif; ?>
 	<?php if ( 'register' === $mode && ! $new ) : ?><p class="lede">Accounts are made by an admin. If you have your login, use it here.</p><?php endif; ?>
 	<?php if ( $GLOBALS['lit_error'] ) : ?><p class="flash flash-bad" role="alert" data-problem="<?php echo $new ? 'Your account was not created yet' : 'You are not logged in yet'; ?>"><?php echo esc_html( $GLOBALS['lit_error'] ); ?></p><?php endif; ?>
 	<form method="post" class="stack">

@@ -26,7 +26,7 @@ $cta = ob_get_clean();
 		<p class="by">Learning path</p>
 		<h1><?php echo esc_html( $p->title ); ?></h1>
 		<?php if ( $p->summary ) : ?><p class="lede"><?php echo esc_html( $p->summary ); ?></p><?php endif; ?>
-		<?php $team = $m && $m->instructor_id ? array( (int) $m->instructor_id ) : lit_path_instructors( $p ); if ( $team ) : ?><p class="by">With <?php echo esc_html( implode( ', ', array_map( 'lit_name', $team ) ) ); ?></p><?php endif; ?>
+		<?php echo $m ? lit_assigned( $m->instructor_id ) : ''; // phpcs:ignore ?>
 		<?php if ( $g ) : ?><div class="prog"><?php echo lit_bar( $g['percent'] ); // phpcs:ignore ?><span><?php echo esc_html( $g['done'] . ' of ' . lit_plural( $g['total'], 'course' ) ); ?></span></div><?php endif; ?>
 		<div class="acts"><?php echo $cta; // phpcs:ignore ?></div>
 	</div>

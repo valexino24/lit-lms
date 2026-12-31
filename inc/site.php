@@ -28,7 +28,7 @@ function lit_section_types() {
 /** The home page: a big centred headline, photos and dark bands. Text between two stars is shown in colour. */
 function lit_home_default() {
 	$i = function ( $t, $x = '' ) { return array( 'title' => $t, 'text' => $x ); };
-	$faqs = array( $i( 'How do I enroll?', 'Create an account, open a course and choose Enroll. An admin or instructor approves you, and the course then appears on your page.' ) );
+	$faqs = array( $i( 'How do I enroll?', 'Create an account, open a course and choose Enroll. An admin approves you, and the course then appears on your page.' ) );
 	foreach ( lit_settings( 'faqs' ) as $f ) { if ( 'How do I get in?' !== $f['q'] ) { $faqs[] = $i( $f['q'], $f['a'] ); } }
 	return array(
 		array( 'id' => 'homehero', 'type' => 'hero', 'back' => 'white', 'title' => 'Church leadership training *for people who serve*', 'text' => 'Learn from short videos, practise each week, and get feedback from an instructor who reads your work.', 'button' => 'Find your course', 'button_link' => '#courses', 'button2' => 'Create your account', 'button2_link' => 'register', 'image' => 'photo:hall' ),
@@ -37,7 +37,7 @@ function lit_home_default() {
 		array( 'id' => 'homecoach', 'type' => 'picture', 'back' => 'white', 'title' => 'Learn with *an instructor beside you*', 'body' => '<p>You are not left alone with a video. Quizzes are marked straight away. Your assignments are read by a real person, who sends you a score, comments and answers to your questions.</p>', 'image' => 'photo:teaching', 'button' => '', 'button_link' => '' ),
 		array( 'id' => 'homephone', 'type' => 'picture', 'back' => 'white', 'title' => 'Fit your studies *around your life*', 'body' => '<p>Everything works on your phone, so you can study on the way home or after work. You always know what is open, what is next and when it closes.</p>', 'image' => 'photo:listening', 'button' => 'Create your account', 'button_link' => 'register' ),
 		array( 'id' => 'homepaths', 'type' => 'paths', 'back' => 'soft', 'title' => 'Learning paths *that end in a certificate*', 'text' => 'Take several courses in order, within one time frame. Finish them all and you graduate.' ),
-		array( 'id' => 'homecourse', 'type' => 'courses', 'back' => 'dark', 'title' => 'Courses *you can enroll in*', 'text' => 'Look through the lessons in each course, then enroll. Your place is confirmed once an admin or instructor approves it.' ),
+		array( 'id' => 'homecourse', 'type' => 'courses', 'back' => 'dark', 'title' => 'Courses *you can enroll in*', 'text' => 'Look through the lessons in each course, then enroll. Your place is confirmed once an admin approves it.' ),
 		array( 'id' => 'homelearn', 'type' => 'numbered', 'back' => 'white', 'title' => 'What *you’ll learn*', 'text' => '', 'items' => array(
 			$i( 'Lead yourself first', 'Build the character and daily habits that make other people willing to follow you.' ),
 			$i( 'Serve like Jesus did', 'See what leadership looks like when it starts with a towel and a basin.' ),
@@ -47,7 +47,7 @@ function lit_home_default() {
 			$i( 'Finish what you start', 'Turn a good intention into a plan with names and dates.' ),
 		) ),
 		array( 'id' => 'homesteps', 'type' => 'steps', 'back' => 'soft', 'title' => 'How it *works*', 'items' => array(
-			$i( 'Enroll in a course', 'Create an account and choose a course. An admin or instructor approves you.' ),
+			$i( 'Enroll in a course', 'Create an account and choose a course. An admin approves you.' ),
 			$i( 'Learn a week at a time', 'Each week opens on its date, with lessons, a quiz or an assignment.' ),
 			$i( 'Get feedback and finish', 'Your instructor reads your work. Finish every course in a learning path and you receive a certificate.' ),
 		) ),

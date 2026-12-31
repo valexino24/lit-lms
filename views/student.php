@@ -25,7 +25,7 @@ $row   = function ( $k ) use ( $id ) {
 		<ul class="items"><?php foreach ( $in as $k ) { $row( $k ); } ?></ul></section>
 	<?php endforeach; ?>
 	<?php $one = array_filter( $x->courses, function ( $k ) { return ! $k->e->path_id; } ); if ( $one ) : ?><section class="bweek lgroup"><header><div><h2>Single courses</h2></div></header><ul class="items"><?php foreach ( $one as $k ) { $row( $k ); } ?></ul></section><?php endif; ?>
-	<?php if ( ! $x->courses ) : ?><?php echo lit_empty( 'courses', 'Not on a course yet', $admin ? 'Add them to a learning group and their progress will show here.' : 'Their progress will show here once they join one.', $admin ? array( 'Add to a learning group' => 'teach/students' ) : array(), true ); // phpcs:ignore ?><?php endif; ?>
+	<?php if ( ! $x->courses ) : ?><?php echo lit_empty( 'courses', 'Not on a course yet', $admin ? 'Once you approve them for a course or learning path, their progress will show here.' : 'Their progress will show here once they join one.', $admin ? array( 'See requests' => 'teach/requests' ) : array(), true ); // phpcs:ignore ?><?php endif; ?>
 	<?php if ( $asked ) : $w = count( array_filter( $asked, function ( $p ) { return ! $p->answered; } ) ); ?><p>Asked <?php echo esc_html( lit_plural( count( $asked ), 'question' ) . ( $w ? ', ' . $w . ' waiting for a reply' : ', all answered' ) ); ?>. <a href="<?php echo esc_url( lit_url( 'questions' ) ); ?>">Open questions</a></p><?php endif; ?>
 	<?php if ( $admin ) : ?><p><a href="<?php echo esc_url( lit_url( 'manage/people', array( 'find' => rawurlencode( $u->user_email ) ) ) ); ?>">Login, password and role</a></p><p><?php echo lit_delete_person_button( $id ); // phpcs:ignore ?></p><?php endif; ?>
 </div>

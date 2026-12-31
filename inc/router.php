@@ -95,7 +95,7 @@ function lit_route( $path ) {
 		lit_need( 'lit_teach' );
 		$id = (int) ( $p[1] ?? 0 );
 		if ( ! $id ) { lit_view( 'students' ); return; }
-		if ( ! get_userdata( $id ) || ! in_array( $id, lit_students_of( get_current_user_id() ), true ) ) { lit_stop( 'That student is not in your groups.', 404 ); }
+		if ( ! get_userdata( $id ) || ! in_array( $id, lit_students_of( get_current_user_id() ), true ) ) { lit_stop( 'That is not one of your students.', 404 ); }
 		lit_view( 'student', array( 'id' => $id ) );
 		return;
 	}
@@ -111,7 +111,7 @@ function lit_route( $path ) {
 			if ( ! current_user_can( 'lit_manage' ) ) { lit_go( lit_url( 'questions' ) ); } lit_view( 'teach-message' ); return; }
 		if ( 'report' === $sub ) {
 			$c = lit_row( 'courses', (int) ( $p[2] ?? 0 ) );
-			if ( ! $c || ! lit_can_preview( $c, get_current_user_id() ) ) { lit_stop( 'You do not teach a group on that course.', 404 ); }
+			if ( ! $c || ! lit_can_preview( $c, get_current_user_id() ) ) { lit_stop( 'You do not teach that course.', 404 ); }
 			lit_view( 'teach-report', array( 'c' => $c ) );
 			return;
 		}
@@ -119,19 +119,21 @@ function lit_route( $path ) {
 		if ( 'editing' === $sub ) { lit_view( 'teach-editing' ); return; }
 		if ( 'work' === $sub ) {
 			$s = lit_row( 'submissions', (int) ( $p[2] ?? 0 ) );
-			if ( ! $s || 'started' === $s->status || ! lit_can_mark( $s->course_id, $s->user_id, get_current_user_id() ) ) { lit_stop( 'That piece of work is not in your groups.', 404 ); }
+			if ( ! $s || 'started' === $s->status || ! lit_can_mark( $s->course_id, $s->user_id, get_current_user_id() ) ) { lit_stop( 'That work is not from one of your students.', 404 ); }
 			lit_view( 'teach-work', array( 's' => $s ) );
 			return;
 		}
 		if ( 'students' === $sub ) {
 			$c = isset( $p[2] ) ? lit_row( 'courses', (int) $p[2] ) : null;
-			if ( isset( $p[2] ) && ( ! $c || ! lit_can_preview( $c, get_current_user_id() ) ) ) { lit_stop( 'You do not teach a group on that course.', 404 ); }
+			if ( isset( $p[2] ) && ( ! $c || ! lit_can_preview( $c, get_current_user_id() ) ) ) { lit_stop( 'You do not teach that course.', 404 ); }
 			if ( isset( $p[3] ) ) {
 				$e = lit_enrolment( $c->id, (int) $p[3] );
-				if ( ! $e || ! lit_can_mark( $c->id, $e->user_id, get_current_user_id() ) ) { lit_stop( 'That student is not in your groups.', 404 ); }
+				if ( ! $e || ! lit_can_mark( $c->id, $e->user_id, get_current_user_id() ) ) { lit_stop( 'That is not one of your students.', 404 ); }
 				lit_view( 'teach-student', array( 'c' => $c, 'e' => $e ) );
 				return;
 			}
+			// The list of everything taught is for instructors. Admins have Students, Courses and Paths.
+			if ( ! $c && current_user_can( 'lit_manage' ) ) { lit_go( lit_url( 'students' ) ); }
 			lit_view( 'teach-students', array( 'c' => $c ) );
 			return;
 		}
@@ -160,13 +162,18 @@ function lit_route( $path ) {
 			lit_view( 'certificate', array( 'c' => $x, 'e' => (object) array( 'user_id' => 0, 'completed_at' => $x->ends_at ? $x->ends_at - 60 : time(), 'cert_code' => 'SAMPLE' ), 'sample' => true ) );
 			return;
 		}
+		if ( 'instructor' === $sub ) {
+			if ( ! lit_is_staff( $id ) ) { lit_stop( 'That person is not an instructor.', 404 ); }
+			lit_view( 'manage-instructor', array( 'id' => $id ) );
+			return;
+		}
 		if ( 'path' === $sub ) {
 			$x = lit_row( 'paths', $id );
 			if ( ! $x ) { lit_stop( 'That learning path no longer exists.', 404 ); }
 			lit_view( 'manage-path', array( 'p' => $x ) );
 			return;
 		}
-		if ( in_array( $sub, array( 'course', 'groups', 'export', 'results' ), true ) ) {
+		if ( in_array( $sub, array( 'course', 'export', 'results' ), true ) ) {
 			$c = lit_row( 'courses', $id );
 			if ( ! $c ) { lit_stop( 'That course no longer exists.', 404 ); }
 			if ( 'export' === $sub ) { lit_send_export( $c ); }
@@ -247,11 +254,11 @@ function lit_send_results( $c ) {
 	$out   = fopen( 'php://output', 'w' );
 	$items = lit_items( $c->id );
 	fwrite( $out, "\xEF\xBB\xBF" );
-	fputcsv( $out, array_map( $safe, array_merge( array( 'Name', 'Email', 'Group', 'Joined', 'Progress %', 'Average score', 'Completed' ), array_map( function ( $i ) { return 'Week ' . $i->week_no . ': ' . $i->title; }, $items ) ) ), ',', '"', '' );
-	foreach ( lit_rows( 'SELECT e.*, g.name AS group_name FROM {enrolments} e LEFT JOIN {groups} g ON g.id = e.group_id WHERE e.course_id = %d', $c->id ) as $e ) {
+	fputcsv( $out, array_map( $safe, array_merge( array( 'Name', 'Email', 'Instructor', 'Joined', 'Progress %', 'Average score', 'Completed' ), array_map( function ( $i ) { return 'Week ' . $i->week_no . ': ' . $i->title; }, $items ) ) ), ',', '"', '' );
+	foreach ( lit_rows( 'SELECT e.*, g.instructor_id AS teacher FROM {enrolments} e LEFT JOIN {groups} g ON g.id = e.group_id WHERE e.course_id = %d', $c->id ) as $e ) {
 		$u = get_userdata( $e->user_id );
 		$r = lit_report( $c->id, $e->user_id, $items );
-		$row = array( lit_name( $e->user_id ), $u ? $u->user_email : '', $e->group_name, wp_date( 'Y-m-d', (int) $e->enrolled_at ), $r['percent'], null === $r['average'] ? '' : round( $r['average'], 1 ), $e->completed_at ? wp_date( 'Y-m-d', (int) $e->completed_at ) : '' );
+		$row = array( lit_name( $e->user_id ), $u ? $u->user_email : '', $e->teacher ? lit_name( $e->teacher ) : '', wp_date( 'Y-m-d', (int) $e->enrolled_at ), $r['percent'], null === $r['average'] ? '' : round( $r['average'], 1 ), $e->completed_at ? wp_date( 'Y-m-d', (int) $e->completed_at ) : '' );
 		foreach ( $items as $i ) { $row[] = null !== $r['score'][ $i->id ] ? round( $r['score'][ $i->id ], 1 ) : lit_status_word( $r['status'][ $i->id ] ); }
 		fputcsv( $out, array_map( $safe, $row ), ',', '"', '' );
 	}

@@ -24,10 +24,10 @@ $u = get_userdata( $e->user_id );
 	<?php endforeach; ?>
 	</ul>
 	<?php if ( $all ) : ?>
-	<h2>Group and extra time</h2>
+	<h2>Instructor and extra time</h2>
 	<form method="post" class="stack"><?php echo lit_nonce( 'save_enrolment' ); // phpcs:ignore ?><input type="hidden" name="enrolment_id" value="<?php echo (int) $e->id; ?>">
 		<?php $onpath = lit_path_of( $e ); if ( $onpath ) : ?><p>Their instructor comes from the learning path <a href="<?php echo esc_url( lit_url( 'manage/path/' . $onpath[0]->id ) ); ?>#students"><?php echo esc_html( $onpath[0]->title ); ?></a>.</p>
-		<?php else : ?><label>Group<select name="group_id"><option value="0">No group</option><?php foreach ( lit_rows( 'SELECT * FROM {groups} WHERE course_id = %d AND path_id = 0 ORDER BY name', $c->id ) as $g ) : ?><option value="<?php echo (int) $g->id; ?>"<?php selected( $g->id, $e->group_id ); ?>><?php echo esc_html( $g->name ); ?></option><?php endforeach; ?></select></label><?php endif; ?>
+		<?php else : ?><label>Instructor<select name="group_id"><option value="0">Not chosen</option><?php foreach ( lit_rows( 'SELECT * FROM {groups} WHERE course_id = %d AND path_id = 0 ORDER BY name', $c->id ) as $g ) : ?><option value="<?php echo (int) $g->id; ?>"<?php selected( $g->id, $e->group_id ); ?>><?php echo esc_html( $g->instructor_id ? lit_name( $g->instructor_id ) : $g->name ); ?></option><?php endforeach; ?></select></label><?php endif; ?>
 		<label>Accept their work until the end of<input type="date" name="extended_until" value="<?php echo $e->extended_until ? esc_attr( wp_date( 'Y-m-d', $e->extended_until - 1 ) ) : ''; ?>"><small>Leave empty to use the normal closing date, <?php echo esc_html( lit_close_date( lit_course_end( $c, $e ) ) ); ?>.</small></label>
 		<button class="btn">Save</button>
 	</form>

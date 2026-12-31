@@ -8,7 +8,6 @@ $e     = $uid ? lit_enrolment( $c->id, $uid ) : null;
 $can   = lit_can_enrol( $c );
 $here  = lit_url( 'courses/' . $c->slug );
 $open  = 'self' === lit_join_rule();
-$t     = lit_teachers( $c->id );
 $first = lit_missing_prereq( $c, $uid );
 $mins  = lit_course_minutes( $c->id );
 // Until someone is on the course they see the week and lesson titles and nothing else about them.
@@ -23,14 +22,13 @@ if ( $e ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'learn/' . $c->s
 <?php elseif ( $uid && ! $open && lit_has_requested( $c->id, $uid ) ) : ?><p><b>Enrollment sent.</b> The course opens on your page once an admin approves it.</p>
 <?php elseif ( $uid ) : echo lit_button( 'enrol', array( 'course_id' => $c->id ), 'Enroll in this course', 'btn' ); // phpcs:ignore ?>
 <?php elseif ( lit_can_signup() ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'register', array( 'next' => $here ) ) ); ?>">Enroll in this course</a><p>Have an account? <a href="<?php echo esc_url( lit_url( 'login', array( 'next' => $here ) ) ); ?>">Log in</a></p>
-<?php else : ?><a class="btn" href="<?php echo esc_url( lit_url( 'login', array( 'next' => $here ) ) ); ?>">Log in to start</a><p>Logins come from an admin.</p><?php endif;
+<?php else : ?><a class="btn" href="<?php echo esc_url( lit_url( 'login', array( 'next' => $here ) ) ); ?>">Log in to start</a><p>New sign-ups are closed right now.</p><?php endif;
 $cta = ob_get_clean();
 ?>
 <div class="cband"><div class="wrap">
 	<div><?php echo lit_goback( lit_url( 'courses' ) ); // phpcs:ignore ?>
 		<h1><?php echo esc_html( $c->title ); ?></h1>
 		<?php if ( $c->summary ) : ?><p class="lede"><?php echo esc_html( $c->summary ); ?></p><?php endif; ?>
-		<?php if ( $t ) : ?><p class="by">With <?php echo esc_html( implode( ', ', $t ) ); ?></p><?php endif; ?>
 		<div class="acts"><?php echo $cta; // phpcs:ignore ?></div>
 	</div>
 	<?php echo lit_thumb( $c ); // phpcs:ignore ?>

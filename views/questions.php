@@ -59,7 +59,7 @@ $reply_open = 1 === count( $list );
 	</section>
 	<?php endforeach; ?>
 	<?php // phpcs:disable
-	if ( ! $every && $staff ) { echo lit_empty( 'questions', 'No questions yet', 'When a student asks something under a lesson, it appears here with the lesson name, ready for a reply.', $admin ? array( 'See students' => 'students' ) : array( 'See my learning groups' => 'teach/students' ) ); }
+	if ( ! $every && $staff ) { echo lit_empty( 'questions', 'No questions yet', 'When a student asks something under a lesson, it appears here with the lesson name, ready for a reply.', $admin ? array( 'See students' => 'students' ) : array( 'See my courses' => 'teach/students' ) ); }
 	elseif ( ! $every ) { echo lit_empty( 'questions', 'You have not asked anything yet', 'Open any lesson and choose “Ask a question” below it. Your instructor’s reply will appear here.', array( 'Go to my learning' => 'learn' ) ); }
 	elseif ( ! $list && 'wait' === $show ) { echo lit_empty( 'done', $staff ? 'Every question has a reply' : 'All your questions have replies', $staff ? 'New ones will appear here as students ask them.' : 'Ask another one under any lesson.', array( 'See all questions' => $link( 'all', $only ) ) ); }
 	elseif ( ! $list ) { echo lit_empty( 'questions', 'done' === $show ? 'Nothing has been answered yet' : 'No questions on this course', 'done' === $show ? 'Questions move here once they have a reply.' : 'Choose another course, or see them all.', array( 'See all questions' => 'questions' ) ); }

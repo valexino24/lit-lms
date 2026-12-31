@@ -17,7 +17,7 @@ $tch   = lit_can_preview( $c, get_current_user_id() );
 	<nav class="links" aria-label="Course">
 		<?php if ( $tch ) : ?><a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id ) ); ?>"><?php echo esc_html( lit_plural( $n_st, 'student' ) ); ?></a>
 		<a href="<?php echo esc_url( lit_url( 'teach/report/' . $c->id ) ); ?>">Report</a><?php endif; ?>
-		<?php if ( $admin ) : ?><a href="<?php echo esc_url( lit_url( 'manage/groups/' . $c->id ) ); ?>">Learning groups</a><a href="#editors">Edit privilege</a><?php endif; ?>
+		<?php if ( $admin ) : ?><a href="#team">Instructors</a><a href="#editors">Edit privilege</a><?php endif; ?>
 		<a href="<?php echo esc_url( lit_url( 'learn/' . $c->slug ) ); ?>">View lessons</a>
 		<?php if ( $admin ) : ?><a href="<?php echo esc_url( lit_url( 'manage/export/' . $c->id ) ); ?>">Download course file</a>
 		<a href="<?php echo esc_url( lit_url( 'manage/results/' . $c->id ) ); ?>">Download results</a><?php endif; ?>
@@ -58,6 +58,14 @@ $tch   = lit_can_preview( $c, get_current_user_id() );
 	</section>
 	<?php endforeach; ?>
 	<?php echo lit_button( 'add_week', array( 'course_id' => $c->id ), 'Add a week', 'btn btn-line' ); // phpcs:ignore ?>
+	<?php if ( $admin ) : $team = lit_course_team( $c->id ); $staff = get_users( array( 'capability' => 'lit_teach', 'orderby' => 'display_name' ) ); ?>
+	<section class="bweek" id="team"><header><div><h2>Instructors</h2><p>They mark the work and answer the questions of students who enroll in this course. With more than one, students are shared out evenly.</p></div></header>
+		<form method="post" class="stack pad"><?php echo lit_nonce( 'course_team' ); // phpcs:ignore ?><input type="hidden" name="course_id" value="<?php echo (int) $c->id; ?>">
+			<fieldset><legend class="sr">Who teaches this course</legend><?php foreach ( $staff as $t ) : $on = in_array( (int) $t->ID, $team, true ); ?><label class="tick"><input type="checkbox" name="instructors[]" value="<?php echo (int) $t->ID; ?>"<?php checked( $on ); ?>> <span><?php echo esc_html( $t->display_name ); ?><?php echo $on ? ' <small>' . esc_html( lit_plural( (int) lit_val( 'SELECT COUNT(*) FROM {enrolments} e JOIN {groups} g ON g.id = e.group_id WHERE g.course_id = %d AND g.path_id = 0 AND g.instructor_id = %d', $c->id, $t->ID ), 'student' ) ) . '</small>' : ''; ?></span></label><?php endforeach; ?></fieldset>
+			<?php foreach ( lit_paths_with( $c->id ) as $p ) : $who = lit_path_instructors( $p ); ?><p class="meta">Students on <a href="<?php echo esc_url( lit_url( 'manage/path/' . $p->id ) ); ?>#team"><?php echo esc_html( $p->title ); ?></a> are taught by <?php echo esc_html( $who ? implode( ' and ', array_map( 'lit_name', $who ) ) : 'nobody yet' ); ?>.</p><?php endforeach; ?>
+			<div class="acts"><button class="btn btn-line">Save instructors</button><a href="<?php echo esc_url( lit_url( 'manage/instructors' ) ); ?>">Add a new instructor</a></div>
+		</form></section>
+	<?php endif; ?>
 	<?php if ( $admin ) { $kind = 'course'; $ref = $c; require LIT_DIR . 'views/part-editors.php'; } ?>
 	</div>
 

@@ -21,7 +21,7 @@ $names = array( 'running' => 'Continue learning', 'upcoming' => 'Starting soon',
 	<?php require LIT_DIR . 'views/part-pathsteps.php'; ?></section>
 	<?php endforeach; ?>
 	<?php if ( ! $mine && ! $onpath ) : ?><?php
-		if ( lit_is_staff( $uid ) ) { echo lit_empty( 'instructors', 'This page is for students', 'You teach or manage here, so you do not enroll in courses. You can open any lesson from the course list.', array( current_user_can( 'lit_manage' ) ? 'Go to the dashboard' : 'Go to my learning groups' => current_user_can( 'lit_manage' ) ? 'manage' : 'teach/students', 'Browse courses' => 'courses' ) ); } // phpcs:ignore
+		if ( lit_is_staff( $uid ) ) { echo lit_empty( 'instructors', 'This page is for students', 'You teach or manage here, so you do not enroll in courses. You can open any lesson from the course list.', array( current_user_can( 'lit_manage' ) ? 'Go to the dashboard' : 'Go to my courses' => current_user_can( 'lit_manage' ) ? 'manage' : 'teach/students', 'Browse courses' => 'courses' ) ); } // phpcs:ignore
 		elseif ( $more || $paths ) { echo lit_empty( 'courses', 'You are not enrolled in a course yet', 'Choose one below to get started. Your lessons, dates and progress will appear here.', array( 'See what you can join' => '#join' ) ); } // phpcs:ignore
 		else { echo lit_empty( 'waiting', 'Your first course is on its way', 'An admin or instructor will add you to one. You will get an email, and it will appear here.', array( 'Look through the courses' => 'courses' ) ); } // phpcs:ignore
 	?><?php endif; ?>
@@ -39,13 +39,11 @@ $names = array( 'running' => 'Continue learning', 'upcoming' => 'Starting soon',
 		foreach ( $items as $i ) { if ( $weeks[ $i->week_id ]->submit && in_array( $r['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) ) { $next = $i; break; } }
 		foreach ( $weeks as $st ) { if ( ! $st->open && ! $st->held && $st->opens > time() ) { $coming = $st->opens; break; } }
 		$link  = lit_url( 'learn/' . $c->slug );
-		$t     = lit_teachers( $c->id );
 	?>
 	<article class="row panel">
 		<a class="pic" href="<?php echo esc_url( $link ); ?>" tabindex="-1" aria-hidden="true"><?php echo lit_thumb( $c, 0, '(max-width:47.99rem) 94vw, 16rem' ); // phpcs:ignore ?></a>
 		<div class="row-t">
 			<h3><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $c->title ); ?></a></h3>
-			<?php if ( $t ) : ?><p class="by">With <?php echo esc_html( implode( ', ', $t ) ); ?></p><?php endif; ?>
 			<div class="prog"><?php echo lit_bar( $r['percent'] ); // phpcs:ignore ?><span><?php echo esc_html( $r['done'] . ' of ' . $r['total'] ); ?></span></div>
 			<p class="meta"><?php
 			if ( $e->paused_at ) { echo 'Your access is paused. Speak to your instructor.'; }

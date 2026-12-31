@@ -123,7 +123,7 @@ function lit_mcp_tools() {
 		'list_courses'     => array( 'List courses', 'All courses with their dates, status and number of students.', array(), array(), true ),
 		'get_course'       => array( 'Read a course', 'One course in full, with the id of each week and item.', array( 'course_id' => $int( 'From list_courses.' ) ), array( 'course_id' ), true ),
 		'create_course'    => array( 'Create a course', 'Create a whole course as a draft, with its weeks, lessons and quizzes.', $course + array( 'weeks' => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => array( 'title' => $str( 'Week title.' ), 'intro' => $str( 'One or two sentences.' ), 'items' => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => $item, 'required' => array( 'type', 'title' ) ) ) ), 'required' => array( 'title' ) ) ) ), array( 'title', 'weeks' ), false ),
-		'update_course'    => array( 'Change a course', 'Change course details, dates, or publish it. Only the fields you send change.', array( 'course_id' => $int( 'Course id.' ) ) + $course + array( 'status' => $enum( array( 'draft', 'published' ), 'Published courses are visible to students.' ), 'enrol_open' => array( 'type' => 'boolean', 'description' => 'Whether new students can join.' ), 'image' => $str( 'Course picture: an address from add_picture, or photo:name for a built-in photo.' ) ), array( 'course_id' ), false ),
+		'update_course'    => array( 'Change a course', 'Change course details, dates, or publish it. Only the fields you send change.', array( 'course_id' => $int( 'Course id.' ) ) + $course + array( 'status' => $enum( array( 'draft', 'published' ), 'Published courses are visible to students.' ), 'enrol_open' => array( 'type' => 'boolean', 'description' => 'Whether new students can join.' ), 'image' => $str( 'Course picture: an address from add_picture, or photo:name for a built-in photo.' ), 'instructor_ids' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => 'Who teaches it, from list_instructors. Replaces the whole list.' ) ), array( 'course_id' ), false ),
 		'add_week'         => array( 'Add a week', 'Add a week to the end of a course.', array( 'course_id' => $int( 'Course id.' ), 'title' => $str( 'Week title.' ), 'intro' => $str( 'One or two sentences.' ) ), array( 'course_id', 'title' ), false ),
 		'update_week'      => array( 'Change or unlock a week', 'Change a week, or override its schedule.', array( 'week_id' => $int( 'Week id.' ), 'title' => $str( 'Week title.' ), 'intro' => $str( 'Introduction.' ), 'lock_mode' => $enum( array( 'auto', 'open', 'locked' ), 'auto follows the schedule. open opens it now. locked keeps it shut.' ) ), array( 'week_id' ), false ),
 		'add_item'         => array( 'Add a lesson, quiz, assignment or exam', 'Add an item to the end of a week.', array( 'week_id' => $int( 'Week id.' ) ) + $item, array( 'week_id', 'type', 'title' ), false ),
@@ -158,7 +158,7 @@ function lit_mcp_tools() {
 		'list_certificates' => array( 'List certificates', 'Certificates already given, newest first.', array(), array(), true ),
 		'list_instructors' => array( 'List instructors', 'Instructors and admins, with their ids and the learning paths they teach on.', array(), array(), true ),
 		'set_edit_privilege' => array( 'Turn edit privilege on or off', 'Let an instructor edit a course, or a learning path with every course on it, or take that away. Without it they can open lessons but change nothing. Give course_id or path_id. Get a clear yes naming the instructor first.', array( 'instructor_id' => $int( 'From list_instructors.' ), 'course_id' => $int( 'Course id.' ), 'path_id' => $int( 'Path id.' ), 'can_edit' => array( 'type' => 'boolean', 'description' => 'true gives it, false takes it away.' ) ), array( 'instructor_id', 'can_edit' ), false ),
-		'assign_to_path'   => array( 'Put students on a learning path', 'Add students to a learning path by email, or give students already on it to an instructor. Get a clear yes naming them first.', array( 'path_id' => $int( 'Path id.' ), 'emails' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Emails of people who already have accounts.' ), 'instructor_id' => $int( 'From list_instructors, and on this path. Leave out to share out by the path\'s own rule.' ) ), array( 'path_id', 'emails' ), false ),
+		'assign_to_path'   => array( 'Give students to an instructor', 'Give students who are already on a learning path to one of its instructors. Students enroll themselves, so this does not add anyone. Get a clear yes naming them first.', array( 'path_id' => $int( 'Path id.' ), 'emails' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Emails of students already on the path.' ), 'instructor_id' => $int( 'From list_instructors, and on this path. Leave out to share out by the path\'s own rule.' ) ), array( 'path_id', 'emails' ), false ),
 		'remove_path'      => array( 'Remove a learning path', 'Only works when no student is on it. Its courses are kept.', array( 'path_id' => $int( 'Path id.' ) ), array( 'path_id' ), false ),
 	);
 }
@@ -286,9 +286,9 @@ function lit_mcp_call( $name, $a ) {
 			$out = array( 'on_path' => array(), 'not_added' => array() );
 			foreach ( array_slice( (array) $a['emails'], 0, 200 ) as $x ) {
 				$u = get_user_by( 'email', sanitize_email( (string) $x ) );
-				if ( ! $u || ! $u->has_cap( 'lit_learn' ) || lit_is_staff( $u->ID ) ) { $out['not_added'][] = $x . ( $u ? ': staff, not a student' : ': no account' ); continue; }
+				if ( ! $u || ! $u->has_cap( 'lit_learn' ) || lit_is_staff( $u->ID ) ) { $out['not_added'][] = $x . ( $u ? ': staff, not a student' : ': no student account' ); continue; }
 				$m = lit_member( $p->id, $u->ID );
-				if ( ! $m ) { lit_path_enrol( $p, $u->ID, $t ); } elseif ( $t ) { lit_update( 'path_members', array( 'instructor_id' => $t ), $m->id ); }
+				if ( ! $m ) { $out['not_added'][] = $x . ': not on this path. They need to enroll, and an admin approves it'; continue; } if ( $t ) { lit_update( 'path_members', array( 'instructor_id' => $t ), $m->id ); }
 				$out['on_path'][] = $u->display_name;
 			}
 			lit_path_team( $p );
@@ -332,6 +332,7 @@ function lit_mcp_call( $name, $a ) {
 		case 'update_course':
 			unset( $a['is_demo'] );
 			$r = lit_save_course( array_filter( $a, 'is_scalar' ), $course->id );
+			if ( ! is_wp_error( $r ) && isset( $a['instructor_ids'] ) ) { lit_save_course_team( $course->id, (array) $a['instructor_ids'] ); }
 			return is_wp_error( $r ) ? $r : lit_mcp_course_line( lit_row( 'courses', $r ) );
 		case 'add_week':
 			$r = lit_save_week( $a, 0, $course->id );

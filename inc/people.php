@@ -122,3 +122,67 @@ function lit_find_certificate( $code ) {
 	if ( ! $e ) { $e = lit_rows( 'SELECT * FROM {enrolments} WHERE cert_code = %s AND completed_at > 0', $code ); $c = $e ? lit_row( 'courses', $e[0]->course_id ) : null; }
 	return $c && get_userdata( $e[0]->user_id ) ? array( 'e' => $e[0], 'c' => $c ) : null;
 }
+
+/* ---------- Who teaches what ---------- */
+
+/** Instructors on a course for students who take it by itself. Those on a learning path are in lit_path_instructors. */
+function lit_course_team( $course_id ) { return array_values( array_unique( array_map( 'intval', wp_list_pluck( lit_rows( 'SELECT instructor_id FROM {groups} WHERE course_id = %d AND path_id = 0 AND instructor_id > 0 ORDER BY id', $course_id ), 'instructor_id' ) ) ) ); }
+
+/** Ids of the courses someone teaches by themselves, not through a path. */
+function lit_courses_taught( $user_id ) { return array_values( array_unique( array_map( 'intval', wp_list_pluck( lit_rows( 'SELECT course_id FROM {groups} WHERE path_id = 0 AND instructor_id = %d', $user_id ), 'course_id' ) ) ) ); }
+
+/**
+ * Set a course's instructors. Marking and questions work through {groups}, so each instructor has one row there.
+ * Students keep their instructor when that person stays. The others are shared out evenly.
+ */
+function lit_save_course_team( $course_id, $ids ) {
+	$ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $ids ), 'lit_is_staff' ) ) );
+	$map = array();
+	foreach ( lit_rows( 'SELECT * FROM {groups} WHERE course_id = %d AND path_id = 0 ORDER BY id', $course_id ) as $g ) {
+		$t = (int) $g->instructor_id;
+		if ( in_array( $t, $ids, true ) && ! isset( $map[ $t ] ) ) { $map[ $t ] = (int) $g->id; continue; }
+		foreach ( lit_rows( 'SELECT * FROM {enrolments} WHERE group_id = %d', $g->id ) as $e ) { lit_set_group( $e, $map[ $t ] ?? 0 ); }
+		lit_delete( 'groups', array( 'id' => $g->id ) );
+	}
+	foreach ( $ids as $t ) { if ( ! isset( $map[ $t ] ) ) { $map[ $t ] = (int) lit_insert( 'groups', array( 'course_id' => $course_id, 'name' => mb_substr( lit_name( $t ), 0, 120 ), 'instructor_id' => $t, 'path_id' => 0 ) ); } }
+	if ( $map ) {
+		$load = array();
+		foreach ( $map as $g ) { $load[ $g ] = (int) lit_val( 'SELECT COUNT(*) FROM {enrolments} WHERE group_id = %d', $g ); }
+		foreach ( lit_rows( 'SELECT * FROM {enrolments} WHERE course_id = %d AND path_id = 0 AND group_id = 0 ORDER BY id', $course_id ) as $e ) { $g = (int) array_search( min( $load ), $load, true ); lit_set_group( $e, $g ); $load[ $g ]++; }
+	}
+	lit_forget();
+}
+
+/** From the course page. */
+function lit_do_course_team() {
+	lit_need( 'lit_manage' );
+	$c = lit_row( 'courses', (int) lit_in( 'course_id' ) );
+	if ( ! $c ) { lit_back(); }
+	lit_save_course_team( $c->id, (array) lit_in( 'instructors', array() ) );
+	lit_back( 'Instructors saved.', 'ok', 'team' );
+}
+
+/** From the instructor's page: the paths and courses they teach. */
+function lit_do_teach_list() {
+	lit_need( 'lit_manage' );
+	$u = (int) lit_in( 'user_id' );
+	if ( ! lit_is_staff( $u ) ) { lit_back( 'That person is not an instructor.', 'bad' ); }
+	$want = array_map( 'intval', (array) lit_in( 'courses', array() ) );
+	$now  = lit_courses_taught( $u );
+	foreach ( array_merge( array_diff( $want, $now ), array_diff( $now, $want ) ) as $c ) {
+		if ( ! lit_row( 'courses', $c ) ) { continue; }
+		$team = array_diff( lit_course_team( $c ), array( $u ) );
+		if ( in_array( $c, $want, true ) ) { $team[] = $u; }
+		lit_save_course_team( $c, $team );
+	}
+	$want = array_map( 'intval', (array) lit_in( 'paths', array() ) );
+	foreach ( lit_rows( 'SELECT * FROM {paths}' ) as $p ) {
+		$team = lit_path_instructors( $p );
+		$is   = in_array( $u, $team, true );
+		$be   = in_array( (int) $p->id, $want, true );
+		if ( $is === $be ) { continue; }
+		$r = lit_save_path( array( 'instructor_ids' => $be ? array_merge( $team, array( $u ) ) : array_values( array_diff( $team, array( $u ) ) ) ), $p->id );
+		if ( is_wp_error( $r ) ) { lit_back( $r->get_error_message(), 'bad' ); }
+	}
+	lit_back( 'Saved what ' . lit_name( $u ) . ' teaches.' );
+}
