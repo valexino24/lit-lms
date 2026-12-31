@@ -80,11 +80,11 @@ function lit_route( $path ) {
 		lit_view( 'path-public', array( 'p' => $x, 'm' => $m ) );
 		return;
 	}
-	if ( ! in_array( $page, array( 'learn', 'teach', 'manage', 'file', 'notices', 'profile' ), true ) ) { lit_stop( 'There is no page at this address.', 404 ); }
+	if ( ! in_array( $page, array( 'learn', 'teach', 'manage', 'file', 'notices', 'profile', 'questions' ), true ) ) { lit_stop( 'There is no page at this address.', 404 ); }
 	if ( ! $in ) { lit_go( lit_url( 'login', array( 'next' => lit_url( $path ) ) ) ); }
 
 	if ( 'learn' === $page && lit_unverified( get_current_user_id() ) ) { lit_view( 'verify' ); return; }
-	if ( 'notices' === $page || 'profile' === $page ) { lit_view( $page ); return; }
+	if ( 'notices' === $page || 'profile' === $page || 'questions' === $page ) { lit_view( $page ); return; }
 	if ( 'file' === $page ) { lit_send_file( (int) ( $p[1] ?? 0 ) ); }
 	if ( 'learn' === $page && lit_is_waiting( get_current_user_id() ) ) { lit_view( 'waiting' ); return; }
 	if ( 'learn' === $page ) { lit_route_learn( $p ); return; }
@@ -92,7 +92,9 @@ function lit_route( $path ) {
 		lit_need( 'lit_teach' );
 		$sub = $p[1] ?? '';
 		if ( '' === $sub ) { lit_view( 'teach-inbox' ); return; }
-		if ( 'message' === $sub ) { lit_view( 'teach-message' ); return; }
+		if ( 'message' === $sub ) {
+			// Instructors talk with their students through Questions. Messages to many people come from admins.
+			if ( ! current_user_can( 'lit_manage' ) ) { lit_go( lit_url( 'questions' ) ); } lit_view( 'teach-message' ); return; }
 		if ( 'report' === $sub ) {
 			$c = lit_row( 'courses', (int) ( $p[2] ?? 0 ) );
 			if ( ! $c || ! lit_can_preview( $c, get_current_user_id() ) ) { lit_stop( 'You do not teach a group on that course.', 404 ); }

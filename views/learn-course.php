@@ -29,7 +29,7 @@ foreach ( lit_weeks( $c->id ) as $n => $w ) {
 		<?php if ( $next ) : ?><a class="btn wide" href="<?php echo esc_url( lit_url( 'learn/' . $c->slug . '/' . $next->id ) ); ?>"><?php echo $r['done'] ? 'Resume' : 'Start'; ?></a><p class="mid">Next: <?php echo esc_html( $next->title ); ?></p><?php endif; ?>
 		<?php endif; ?>
 		<dl class="rows">
-			<?php if ( $group ) : ?><div><dt>Group</dt><dd><?php echo esc_html( $group->name ); ?></dd></div><?php endif; ?>
+			<?php if ( $group ) : ?><div><dt>Learning group</dt><dd><?php echo esc_html( $group->name ); ?></dd></div><?php endif; ?>
 			<?php if ( ! $preview ) : ?><div><dt>Done</dt><dd><?php echo esc_html( $r['done'] . ' of ' . $r['total'] ); ?></dd></div><?php endif; ?>
 			<?php if ( null !== $r['average'] ) : ?><div><dt>Average score</dt><dd><?php echo esc_html( lit_score( $r['average'] ) ); ?></dd></div><?php endif; ?>
 			<?php if ( $end ) : ?><div><dt><?php echo 'ended' === $state ? 'Closed' : 'Work closes'; ?></dt><dd><?php echo esc_html( lit_close_date( $end ) ); ?><?php echo $e && $e->extended_until && (int) $e->extended_until === $end ? '<br><small>You have extra time</small>' : ''; ?></dd></div><?php endif; ?>

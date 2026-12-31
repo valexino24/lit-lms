@@ -10,7 +10,7 @@ $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by
 <div class="wrap">
 	<h1>Marking</h1>
 	<p class="lede"><?php echo $wait ? esc_html( lit_plural( count( $wait ), 'piece' ) . ' of work waiting, oldest first.' ) : 'Nothing is waiting to be marked.'; ?></p>
-	<?php $asks = lit_open_questions( $uid ); if ( $asks ) : ?><h2>Questions to answer</h2><ul class="items list"><?php foreach ( $asks as $x ) : ?><li><a href="<?php echo esc_url( lit_url( 'learn/' . $x->slug . '/' . $x->item_id ) ); ?>#ask"><span class="dot"><?php echo lit_icon( 'feedback' ); // phpcs:ignore ?></span><span class="what"><b><?php echo esc_html( lit_name( $x->user_id ) ); ?></b><small><?php echo esc_html( wp_trim_words( $x->body, 18 ) ); ?><br><?php echo esc_html( $x->item_title . ', ' . $x->course_title ); ?></small></span><span class="when"><?php echo esc_html( human_time_diff( $x->created_at ) ); ?> ago</span></a></li><?php endforeach; ?></ul><?php if ( $wait ) : ?><h2>Work to mark</h2><?php endif; endif; ?>
+	<?php $asks = count( lit_open_questions( $uid ) ); if ( $asks ) : ?><p class="flag"><?php echo esc_html( lit_plural( $asks, 'student question needs', 'student questions need' ) ); ?> a reply. <a href="<?php echo esc_url( lit_url( 'questions', array( 'show' => 'wait' ) ) ); ?>">Open questions</a></p><?php endif; ?>
 	<?php foreach ( array( array( $wait, '' ), array( $done, 'Recently marked' ) ) as list( $rows, $head ) ) : if ( ! $rows ) { continue; } ?>
 	<?php if ( $head ) : ?><h2><?php echo esc_html( $head ); ?></h2><?php endif; ?>
 	<ul class="items list">
@@ -23,5 +23,5 @@ $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by
 	<?php endforeach; ?>
 	</ul>
 	<?php endforeach; ?>
-	<?php if ( ! $all && ! lit_val( 'SELECT COUNT(*) FROM {groups} WHERE instructor_id = %d', $uid ) ) : ?><div class="empty"><p>You have not been given a group yet. An admin does this from the course page.</p></div><?php endif; ?>
+	<?php if ( ! $all && ! lit_val( 'SELECT COUNT(*) FROM {groups} WHERE instructor_id = %d', $uid ) ) : ?><div class="empty"><p>You have not been given a learning group yet. An admin does this from the learning path or the course.</p></div><?php endif; ?>
 </div>

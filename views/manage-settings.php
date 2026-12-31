@@ -10,11 +10,12 @@ $demo = get_option( 'lit_demo' );
 <div class="wrap narrow">
 	<h1>Settings</h1>
 	<form method="post" enctype="multipart/form-data" class="stack"><?php echo lit_nonce( 'save_settings' ); // phpcs:ignore ?>
-		<h2>Who can get in</h2>
-		<fieldset class="choice"><legend class="sr">Who can get in</legend>
-		<?php foreach ( array( 'approval' => array( 'Sign up, then wait for approval', 'Anyone can create an account. They cannot learn until an admin or instructor puts them on a course.' ), 'private' => array( 'Private', 'Nobody can sign up. Admins make every login under People.' ), 'open' => array( 'Open to everyone', 'Anyone can create an account and join a course straight away.' ) ) as $k => $t ) : ?>
+		<h2>How students join</h2>
+		<fieldset class="choice"><legend class="sr">How students join</legend>
+		<?php foreach ( array( 'open' => array( 'Students enroll themselves', 'Anyone can create an account, choose any course or learning path, and start straight away.' ), 'approval' => array( 'Students ask, you approve', 'Anyone can create an account and choose. They cannot learn until an admin or instructor approves them.' ), 'manual' => array( 'You add students yourself', 'Anyone can create an account, but there is no Enroll button. An admin or instructor puts them on a course or learning path.' ), 'private' => array( 'No sign-up', 'Admins make every login under People. Students with a login still ask for other courses.' ) ) as $k => $t ) : ?>
 		<label class="tick"><input type="radio" name="access" value="<?php echo esc_attr( $k ); ?>"<?php checked( $s['access'], $k ); ?>> <span><b><?php echo esc_html( $t[0] ); ?></b><small><?php echo esc_html( $t[1] ); ?></small></span></label>
 		<?php endforeach; ?></fieldset>
+		<p><small>A learning path can have its own rule, on its page under Paths.</small></p>
 		<h2>Which emails can sign up</h2>
 		<label>Allowed emails<select name="email_rule"><option value="gmail_work"<?php selected( $s['email_rule'], 'gmail_work' ); ?>>Gmail, church and work emails</option><option value="gmail"<?php selected( $s['email_rule'], 'gmail' ); ?>>Gmail only</option><option value="any"<?php selected( $s['email_rule'], 'any' ); ?>>Any real email</option></select><small>Temporary, throwaway addresses are blocked whichever you choose. Logins you make yourself under People are not limited.</small></label>
 		<label class="tick"><input type="checkbox" name="verify" value="1"<?php checked( $s['verify'] ); ?>> New people must confirm their email with a code</label>

@@ -49,6 +49,26 @@ function lit_can_answer( $post, $user_id ) {
 	return user_can( $user_id, 'lit_teach' ) && $post->group_id && (int) lit_val( 'SELECT instructor_id FROM {groups} WHERE id = %d', $post->group_id ) === (int) $user_id;
 }
 
+/**
+ * Questions with their replies, for the Questions page. Admins get every question, instructors their own
+ * students', students their own. $show is wait, done or all. Newest first.
+ */
+function lit_question_threads( $user_id, $show = 'all', $course_id = 0 ) {
+	$sql  = 'SELECT p.*, i.title AS item_title, i.type AS item_type, c.title AS course_title, c.slug, g.instructor_id AS teacher FROM {posts} p JOIN {items} i ON i.id = p.item_id JOIN {courses} c ON c.id = p.course_id LEFT JOIN {groups} g ON g.id = p.group_id WHERE p.parent_id = 0 AND ';
+	$sql .= user_can( $user_id, 'lit_manage' ) ? '%d > 0' : ( lit_is_staff( $user_id ) ? 'g.instructor_id = %d' : 'p.user_id = %d' );
+	if ( 'wait' === $show ) { $sql .= ' AND p.answered = 0'; } elseif ( 'done' === $show ) { $sql .= ' AND p.answered = 1'; }
+	$rows = lit_rows( $sql . ' AND (%d = 0 OR p.course_id = %d) ORDER BY p.created_at DESC LIMIT 200', $user_id, $course_id, $course_id );
+	$out  = array();
+	foreach ( $rows as $p ) { $p->replies = array(); $out[ $p->id ] = $p; }
+	if ( $out ) { foreach ( lit_rows( 'SELECT * FROM {posts} WHERE parent_id IN (' . implode( ',', array_map( 'intval', array_keys( $out ) ) ) . ') AND %d > 0 ORDER BY created_at, id', 1 ) as $r ) { $out[ $r->parent_id ]->replies[] = $r; } }
+	return $out;
+}
+
+/** How many replies this student has not seen yet. */
+function lit_new_replies( $user_id ) {
+	return (int) lit_val( 'SELECT COUNT(*) FROM {posts} r JOIN {posts} p ON p.id = r.parent_id WHERE p.user_id = %d AND r.user_id <> %d AND r.created_at > %d', $user_id, $user_id, (int) get_user_meta( $user_id, 'lit_q_seen', true ) );
+}
+
 /** Questions nobody on staff has answered yet. */
 function lit_open_questions( $user_id ) {
 	$sql = 'SELECT p.*, i.title AS item_title, c.title AS course_title, c.slug FROM {posts} p JOIN {items} i ON i.id = p.item_id JOIN {courses} c ON c.id = p.course_id LEFT JOIN {groups} g ON g.id = p.group_id WHERE p.parent_id = 0 AND p.answered = 0 AND ';

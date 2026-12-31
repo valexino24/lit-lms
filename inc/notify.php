@@ -111,8 +111,9 @@ function lit_audiences( $user_id ) {
 	$all = user_can( $user_id, 'lit_manage' );
 	if ( $all ) { $out['all'] = 'Everyone on a course'; $out['staff'] = 'All instructors and admins'; }
 	if ( $all ) { foreach ( lit_rows( 'SELECT * FROM {paths} ORDER BY title' ) as $p ) { $out[ 'path-' . $p->id ] = 'Learning path: ' . $p->title; } }
+	else { foreach ( lit_rows( 'SELECT * FROM {paths} WHERE FIND_IN_SET(%d, instructor_ids) ORDER BY title', $user_id ) as $p ) { $out[ 'mypath-' . $p->id ] = $p->title . ': my students'; } }
 	foreach ( lit_rows( 'SELECT * FROM {courses} ORDER BY starts_at DESC' ) as $c ) {
-		$groups = lit_rows( 'SELECT * FROM {groups} WHERE course_id = %d ORDER BY name', $c->id );
+		$groups = lit_rows( 'SELECT * FROM {groups} WHERE course_id = %d AND path_id = 0 ORDER BY name', $c->id );
 		if ( $all ) { $out[ 'course-' . $c->id ] = $c->title; $out[ 'behind-' . $c->id ] = $c->title . ': students with work left to do'; }
 		foreach ( $groups as $g ) { if ( $all || (int) $g->instructor_id === (int) $user_id ) { $out[ 'group-' . $g->id ] = $c->title . ': ' . $g->name; } }
 	}
@@ -130,6 +131,7 @@ function lit_send_message( $sender, $audience, $subject, $body ) {
 	if ( 'all' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT DISTINCT user_id FROM {enrolments} WHERE paused_at = 0' ), 'user_id' ); }
 	elseif ( 'staff' === $kind ) { $ids = get_users( array( 'capability' => 'lit_teach', 'fields' => 'ID' ) ); }
 	elseif ( 'path' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {path_members} WHERE path_id = %d AND joined_at > 0', $id ), 'user_id' ); }
+	elseif ( 'mypath' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {path_members} WHERE path_id = %d AND joined_at > 0 AND instructor_id = %d', $id, $sender ), 'user_id' ); }
 	elseif ( 'group' === $kind ) { $ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {enrolments} WHERE group_id = %d AND paused_at = 0', $id ), 'user_id' ); }
 	else {
 		$ids = wp_list_pluck( lit_rows( 'SELECT user_id FROM {enrolments} WHERE course_id = %d AND paused_at = 0', $id ), 'user_id' );

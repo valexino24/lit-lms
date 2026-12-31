@@ -17,7 +17,7 @@ function lit_latest( $fresh = false ) {
 	if ( ! $repo ) { return new WP_Error( 'lit', 'No update source has been set.' ); }
 	$got = $fresh ? false : get_transient( 'lit_latest' );
 	if ( is_array( $got ) && $got['repo'] === $repo ) { return $got; }
-	$base = apply_filters( 'lit_update_base', array( 'file' => "https://raw.githubusercontent.com/$repo/main/lit-lms.php", 'zip' => "https://github.com/$repo/archive/refs/heads/main.zip" ), $repo );
+	$base = apply_filters( 'lit_update_base', array( 'file' => "https://raw.githubusercontent.com/$repo/main/lit-lms.php?t=" . time(), 'zip' => "https://github.com/$repo/archive/refs/heads/main.zip" ), $repo );
 	$r = wp_remote_get( $base['file'], array( 'timeout' => 15, 'limit_response_size' => 20000 ) );
 	if ( is_wp_error( $r ) || 200 !== wp_remote_retrieve_response_code( $r ) || ! preg_match( '/^ \* Version: (\d+\.\d+\.\d+)\s*$/m', wp_remote_retrieve_body( $r ), $m ) ) {
 		return new WP_Error( 'lit', 'The update source could not be read. Check that the repository is public and has lit-lms.php at the top level of its main branch.' );

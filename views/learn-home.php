@@ -9,6 +9,8 @@ foreach ( $mine as $c ) { $e = lit_row( 'enrolments', $c->eid ); $sets[ $e->comp
 $onpath = lit_rows( 'SELECT * FROM {path_members} WHERE user_id = %d AND joined_at > 0 ORDER BY completed_at > 0, joined_at DESC', $uid );
 $paths  = array_filter( lit_rows( "SELECT * FROM {paths} WHERE status = 'published' ORDER BY starts_at" ), function ( $p ) use ( $uid ) { return lit_can_join( $p ) && ! lit_member( $p->id, $uid ); } );
 if ( lit_is_staff( $uid ) ) { $more = array(); $paths = array(); } // Staff open courses from the catalogue. They do not enroll.
+if ( 'manual' === lit_join_rule() ) { $more = array(); }
+$paths = array_filter( $paths, function ( $p ) { return 'manual' !== lit_join_rule( $p ); } );
 $names = array( 'running' => 'Continue learning', 'upcoming' => 'Starting soon', 'ended' => 'Finished and closed' );
 ?>
 <div class="wrap">

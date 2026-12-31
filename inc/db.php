@@ -261,6 +261,8 @@ function lit_install_tables() {
 	lit_site_setup();
 	lit_site_refresh( get_option( 'lit_db_version' ) );
 	lit_refresh_34( get_option( 'lit_db_version' ) );
+	// Version 3.6: groups made for a path carry its name alone.
+	if ( get_option( 'lit_db_version' ) && version_compare( get_option( 'lit_db_version' ), '3.6.0', '<' ) ) { foreach ( lit_rows( 'SELECT * FROM {paths}' ) as $p ) { lit_update( 'groups', array( 'name' => mb_substr( $p->title, 0, 120 ) ), array( 'path_id' => $p->id ) ); } }
 	update_option( 'lit_db_version', LIT_VERSION );
 }
 

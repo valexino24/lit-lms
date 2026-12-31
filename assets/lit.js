@@ -379,7 +379,8 @@
 
 	// Links such as #notes and #ask open the part they point to.
 	var jump = location.hash && document.getElementById(location.hash.slice(1));
-	if (jump && jump.tagName === 'DETAILS') { jump.open = true; jump.scrollIntoView(); }
+	if (jump && jump.closest('details')) { for (var d = jump; d; d = d.parentElement && d.parentElement.closest('details')) { if (d.tagName === 'DETAILS') { d.open = true; } } jump.scrollIntoView({ block: 'center' }); }
+	$$('[data-pick]').forEach(function (s) { s.addEventListener('change', function () { s.form.submit(); }); var b = s.form.querySelector('button'); if (b) { b.hidden = true; } });
 	$$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 
 	// Show the start date only when it applies.

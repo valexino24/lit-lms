@@ -17,7 +17,7 @@ $tch   = lit_can_preview( $c, get_current_user_id() );
 	<nav class="links" aria-label="Course">
 		<?php if ( $tch ) : ?><a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id ) ); ?>"><?php echo esc_html( lit_plural( $n_st, 'student' ) ); ?></a>
 		<a href="<?php echo esc_url( lit_url( 'teach/report/' . $c->id ) ); ?>">Report</a><?php endif; ?>
-		<?php if ( $admin ) : ?><a href="<?php echo esc_url( lit_url( 'manage/groups/' . $c->id ) ); ?>">Groups and instructors</a><a href="#editors">Edit privilege</a><?php endif; ?>
+		<?php if ( $admin ) : ?><a href="<?php echo esc_url( lit_url( 'manage/groups/' . $c->id ) ); ?>">Learning groups</a><a href="#editors">Edit privilege</a><?php endif; ?>
 		<a href="<?php echo esc_url( lit_url( 'learn/' . $c->slug ) ); ?>">View lessons</a>
 		<?php if ( $admin ) : ?><a href="<?php echo esc_url( lit_url( 'manage/export/' . $c->id ) ); ?>">Download course file</a>
 		<a href="<?php echo esc_url( lit_url( 'manage/results/' . $c->id ) ); ?>">Download results</a><?php endif; ?>

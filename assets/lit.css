@@ -689,3 +689,39 @@ main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}
 	.nextbar{position:fixed;left:0;right:0;z-index:20}
 }
 #editors{margin-top:1.5rem}
+
+/* Learning groups: a path or group, with its courses under it */
+.lgroup h3{margin:0;padding:.25rem 1.25rem .35rem;font-size:.875rem;font-weight:600;color:var(--soft)}
+.lgroup header a{font-weight:600}
+.lgroup .plain{list-style:none;margin:0;padding:0 0 1rem}.lgroup .plain li{padding:.35rem 0}.lgroup .plain small{color:var(--soft)}
+.lgroup .wset{margin-bottom:.75rem}
+.picklist{max-height:18rem;overflow:auto;border:1px solid var(--line);border-radius:.5rem;padding:.25rem .85rem .75rem}
+
+/* Questions */
+.post-h{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.post-h .meta{margin:0;flex:1 1 auto}
+.post-f{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.25rem 1.25rem;margin-top:.5rem}
+.post-f .answer>summary{cursor:pointer;list-style:none;color:var(--main);font-weight:600;padding:.6rem 0;min-height:2.75rem}
+.post-f .answer>summary::-webkit-details-marker{display:none}
+.post-f .answer[open]{flex:1 0 100%}
+.post-f form.inline,.reply form{margin:0}
+.reply .btn-link{padding-block:.35rem;font-size:.875rem}
+.reply.new{box-shadow:inset 3px 0 0 var(--main)}
+.reply .meta em{font-style:normal;margin-left:.5rem}
+.qtabs{margin:1rem 0}
+.qtabs span{color:var(--soft);font-weight:500}
+.links a[aria-current]{background:var(--main);border-color:var(--main);color:#fff}.links a[aria-current] span{color:#fff}
+.qpick{margin-bottom:.5rem}.qpick label{flex:1 1 16rem;max-width:26rem}
+.qcourse h2{margin:1.75rem 0 .75rem}
+.qlesson>summary{display:flex;align-items:center;gap:.9rem;padding:.9rem 1.25rem;cursor:pointer;list-style:none}
+.qlesson>summary::-webkit-details-marker{display:none}
+.qlesson>summary .what{flex:1;min-width:0}.qlesson>summary .what small{display:block;color:var(--soft)}
+.qlesson>summary>.ic:last-child{flex:none;color:var(--soft);transition:transform .15s}
+.qlesson[open]>summary>.ic:last-child{transform:rotate(180deg)}
+.qs{padding:0 1.25rem .75rem}
+.overview{margin:1rem 0}.overview .plain{list-style:none;margin:0;padding:0 0 .75rem}.overview .plain li{padding:.4rem 0}.overview .plain small{display:block;color:var(--soft)}
+@media (max-width:47.99rem){.qlesson>summary{flex-wrap:wrap;gap:.6rem .75rem;padding:.9rem 1rem}.qlesson>summary .what{flex:1 1 calc(100% - 7rem)}.qs{padding:0 1rem .75rem}.reply{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.qlesson>summary>.ic:last-child{transition:none}}
+.wrap>h1+.lgroup{margin-top:1.25rem}
+@media (max-width:63.99rem){.side a{text-align:center;line-height:1.15}}
+@media (max-width:47.99rem){.qlesson>summary{position:relative;padding-right:3rem}.qlesson>summary>.ic:last-child{position:absolute;right:1rem;top:1.35rem}.qlesson>summary .what{flex:1 1 calc(100% - 4rem)}.reply .meta em{margin-left:0}}

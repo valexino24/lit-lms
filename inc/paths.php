@@ -187,7 +187,7 @@ function lit_path_team( $p ) {
 	}
 	foreach ( $list as $c ) {
 		foreach ( $who as $w ) {
-			$name = mb_substr( $p->title . ', ' . lit_name( $w ), 0, 120 );
+			$name = mb_substr( $p->title, 0, 120 );
 			if ( isset( $map[ $c ][ $w ] ) ) { lit_update( 'groups', array( 'name' => $name ), $map[ $c ][ $w ] ); }
 			else { $map[ $c ][ $w ] = (int) lit_insert( 'groups', array( 'course_id' => $c, 'name' => $name, 'instructor_id' => $w, 'path_id' => $p->id ) ); }
 		}
@@ -212,7 +212,7 @@ function lit_path_team( $p ) {
 function lit_auto_paths( $user_id ) {
 	$on = array();
 	if ( lit_is_staff( $user_id ) ) { return ''; }
-	foreach ( lit_rows( "SELECT * FROM {paths} WHERE status = 'published' AND joining <> 'approve'" ) as $p ) {
+	foreach ( lit_rows( "SELECT * FROM {paths} WHERE status = 'published' AND joining IN ('auto', 'everyone')" ) as $p ) {
 		if ( lit_can_join( $p ) && ! lit_member( $p->id, $user_id ) && ( 'everyone' === $p->joining || lit_asked_path( $p->id, $user_id ) ) ) { lit_path_enrol( $p, $user_id ); $on[] = $p->title; }
 	}
 	return implode( ' and ', $on );
@@ -232,7 +232,7 @@ function lit_save_path( $d, $id = 0 ) {
 	if ( isset( $d['status'] ) ) { $row['status'] = lit_pick( $d['status'], array( 'draft', 'published' ), 'draft' ); }
 	if ( isset( $d['schedule'] ) ) { $row['schedule'] = lit_pick( $d['schedule'], array( 'cohort', 'rolling' ), 'cohort' ); }
 	if ( isset( $d['pace'] ) ) { $row['pace'] = lit_pick( $d['pace'], array( 'finish', 'spread' ), 'finish' ); }
-	if ( isset( $d['joining'] ) ) { $row['joining'] = lit_pick( $d['joining'], array( 'approve', 'auto', 'everyone' ), 'approve' ); }
+	if ( isset( $d['joining'] ) ) { $row['joining'] = lit_pick( $d['joining'], array( 'approve', 'ask', 'auto', 'everyone', 'manual' ), 'approve' ); }
 	if ( isset( $d['placing'] ) ) { $row['placing'] = lit_pick( $d['placing'], array( 'even', 'choose' ), 'even' ); }
 	if ( isset( $d['instructor_ids'] ) ) {
 		$who = array_unique( array_filter( array_map( 'intval', (array) $d['instructor_ids'] ) ) );
@@ -375,7 +375,8 @@ function lit_do_join_path() {
 	if ( lit_is_staff( $u ) ) { lit_back( 'Instructors and admins do not enroll. You can open every course without it.', 'bad' ); }
 	if ( ! $p || ! lit_can_join( $p ) ) { lit_back( 'This learning path is not taking new students right now.', 'bad' ); }
 	if ( lit_unverified( $u ) ) { lit_go( lit_url( 'learn' ) ); }
-	if ( 'open' !== lit_settings( 'access' ) && 'approve' === $p->joining ) {
+	if ( 'manual' === lit_join_rule( $p ) ) { lit_back( 'An admin or instructor adds students to this learning path.', 'bad' ); }
+	if ( 'ask' === lit_join_rule( $p ) ) {
 		lit_ask_path( $p->id, $u );
 		lit_notify_staff( 0, 0, 'request', lit_name( $u ) . ' asked to enroll in ' . $p->title, 'Approve or decline this under Requests.', 'teach/requests', 'reqp-' . $p->id . '-' . $u );
 		foreach ( lit_path_instructors( $p ) as $w ) { lit_notify( $w, 'request', lit_name( $u ) . ' asked to enroll in ' . $p->title, 'Approve or decline this under Requests.', 'teach/requests', 'reqp-' . $p->id . '-' . $u ); }

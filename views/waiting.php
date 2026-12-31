@@ -9,6 +9,7 @@ $s     = lit_settings();
 	<?php echo lit_icon( 'clock' ); // phpcs:ignore ?>
 	<h1>Your account is waiting for approval</h1>
 	<?php if ( $asked ) : ?><p>You asked for <?php echo esc_html( implode( ' and ', wp_list_pluck( $asked, 'title' ) ) ); ?>. An admin or instructor will look at it, and the course will appear here.</p>
+	<?php elseif ( 'manual' === lit_join_rule() ) : ?><p>An admin or instructor will add you to a course. It will appear here when they do.</p>
 	<?php else : ?><p>Choose the course you want so your instructor knows where to put you.</p><?php endif; ?>
 	<?php if ( $s['phone'] || $s['email'] ) : ?><p>Questions? <?php echo esc_html( implode( ' or ', array_filter( array( $s['phone'], $s['email'] ) ) ) ); ?></p><?php endif; ?>
 	<p><a class="btn<?php echo $asked ? ' btn-line' : ''; ?>" href="<?php echo esc_url( lit_url( 'courses' ) ); ?>">Browse courses</a></p>

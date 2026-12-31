@@ -83,15 +83,15 @@ function lit_do_register() {
 	$id = lit_make_user( $name, $email, $pass, 'lit_student' );
 	if ( is_wp_error( $id ) ) { return $fail( 'The account could not be made. Please try again.' ); }
 	lit_too_many( 'register', 200, 60 );
-	if ( 'approval' === lit_settings( 'access' ) ) { update_user_meta( $id, 'lit_waiting', 1 ); }
+	if ( lit_new_accounts_wait() ) { update_user_meta( $id, 'lit_waiting', 1 ); }
 	$want = preg_match( '~courses/([a-z0-9-]+)~', (string) lit_in( 'next' ), $m ) ? lit_course_by_slug( $m[1] ) : null;
 	if ( $want && lit_can_enrol( $want ) && 'approval' === lit_settings( 'access' ) ) { lit_request( $want->id, $id ); }
 	$path = preg_match( '~paths/([a-z0-9-]+)~', (string) lit_in( 'next' ), $m ) ? lit_path_by_slug( $m[1] ) : null;
-	if ( $path && lit_can_join( $path ) && ( 'approval' === lit_settings( 'access' ) || 'approve' !== $path->joining ) ) { lit_ask_path( $path->id, $id ); }
+	if ( $path && lit_can_join( $path ) && ( 'ask' === lit_join_rule( $path ) || ( 'self' === lit_join_rule( $path ) && 'open' !== lit_settings( 'access' ) ) ) ) { lit_ask_path( $path->id, $id ); }
 	if ( lit_settings( 'verify' ) ) { lit_send_code( $id ); } else { lit_auto_paths( $id ); }
 	$user = wp_signon( array( 'user_login' => $email, 'user_password' => $pass, 'remember' => true ), is_ssl() );
 	if ( is_wp_error( $user ) ) { lit_go( lit_url( 'login' ) ); }
-	if ( lit_settings( 'verify' ) || 'approval' === lit_settings( 'access' ) ) {
+	if ( lit_settings( 'verify' ) || lit_new_accounts_wait() ) {
 		if ( ! lit_settings( 'verify' ) && lit_is_waiting( $id ) ) { lit_tell_staff_request( $id ); }
 		lit_go( lit_url( 'learn' ) );
 	}
@@ -150,7 +150,8 @@ function lit_do_enrol() {
 	if ( lit_unverified( get_current_user_id() ) ) { lit_go( lit_url( 'learn' ) ); }
 	$first = lit_missing_prereq( $c, get_current_user_id() );
 	if ( $first ) { lit_back( 'Finish ' . $first->title . ' before you take this course.', 'bad' ); }
-	if ( 'open' !== lit_settings( 'access' ) ) {
+	if ( 'manual' === lit_join_rule() ) { lit_back( 'An admin or instructor adds students to this course.', 'bad' ); }
+	if ( 'ask' === lit_join_rule() ) {
 		lit_request( $c->id, get_current_user_id() );
 		lit_notify_staff( $c->id, 0, 'request', lit_name( get_current_user_id() ) . ' asked to enroll in ' . $c->title, 'Approve or decline this under Requests.', 'teach/requests', 'req-' . $c->id . '-' . get_current_user_id() );
 		lit_back( 'Enrollment sent. The course opens on your page once it is approved.' );
@@ -353,7 +354,7 @@ function lit_do_switch() {
 }
 
 function lit_do_message() {
-	lit_need( 'lit_teach' );
+	lit_need( 'lit_manage' );
 	if ( lit_too_many( 'message|' . get_current_user_id(), 20, 60 ) ) { lit_back( 'You have sent a lot of messages. Try again in an hour.', 'bad' ); }
 	$r = lit_send_message( get_current_user_id(), (string) lit_in( 'to' ), (string) lit_in( 'subject' ), (string) lit_in( 'body' ) );
 	if ( is_wp_error( $r ) ) { $GLOBALS['lit_error'] = $r->get_error_message(); return; }
@@ -375,15 +376,20 @@ function lit_do_post() {
 	if ( $parent && (int) $parent->item_id === (int) $i->id && ! $parent->parent_id && lit_can_answer( $parent, $u ) ) {
 		lit_insert( 'posts', array( 'course_id' => $c->id, 'item_id' => $i->id, 'user_id' => $u, 'group_id' => $parent->group_id, 'parent_id' => $parent->id, 'body' => $body, 'created_at' => time() ) );
 		lit_update( 'posts', array( 'answered' => 1 ), $parent->id );
-		lit_notify( $parent->user_id, 'answer', 'Your question was answered', $body . "\n\n" . lit_name( $u ), 'learn/' . $c->slug . '/' . $i->id . '#ask', 'answer-' . $parent->id . '-' . time(), $u );
-		lit_back( 'Answer posted.', 'ok', 'ask' );
+		lit_notify( $parent->user_id, 'answer', 'Your question was answered', $body . "\n\n" . lit_name( $u ), 'questions#q' . $parent->id, 'answer-' . $parent->id . '-' . time(), $u );
+		lit_back( 'Reply sent to ' . lit_name( $parent->user_id ) . '.', 'ok', 'q' . $parent->id );
 	}
 	list( $i, $c, $e, $st ) = lit_open_item( array( 'lesson', 'quiz', 'exam', 'assignment' ) );
 	if ( ! $st->open ) { lit_stop( 'This week is not open.', 403 ); }
 	if ( $parent && ( (int) $parent->item_id !== (int) $i->id || $parent->parent_id || (int) $parent->group_id !== (int) $e->group_id ) ) { lit_stop( 'That question is not in your group.', 403 ); }
 	$id = lit_insert( 'posts', array( 'course_id' => $c->id, 'item_id' => $i->id, 'user_id' => $u, 'group_id' => $e->group_id, 'parent_id' => $parent ? $parent->id : 0, 'body' => $body, 'created_at' => time() ) );
-	if ( ! $parent ) { lit_notify_staff( $c->id, $u, 'question', 'Question on ' . $i->title, lit_name( $u ) . " asked:\n\n" . $body, 'learn/' . $c->slug . '/' . $i->id . '#ask', 'post-' . $id ); }
-	lit_back( 'Posted.', 'ok', 'ask' );
+	if ( ! $parent ) { lit_notify_staff( $c->id, $u, 'question', 'Question on ' . $i->title, lit_name( $u ) . " asked:\n\n" . $body, 'questions#q' . $id, 'post-' . $id ); }
+	elseif ( (int) $parent->user_id === $u && $parent->answered ) {
+		// The student wrote back, so the question needs a reply again.
+		lit_update( 'posts', array( 'answered' => 0 ), $parent->id );
+		lit_notify_staff( $c->id, $u, 'question', 'Another question on ' . $i->title, lit_name( $u ) . " wrote back:\n\n" . $body, 'questions#q' . $parent->id, 'post-' . $id );
+	}
+	lit_back( $parent ? 'Reply posted.' : 'Question sent. You will be told when your instructor replies.', 'ok', $parent ? 'q' . $parent->id : 'ask' );
 }
 
 function lit_do_delete_post() {
@@ -391,7 +397,13 @@ function lit_do_delete_post() {
 	if ( ! $p || ( (int) $p->user_id !== get_current_user_id() && ! lit_can_answer( $p, get_current_user_id() ) ) ) { lit_stop( 'You cannot delete that.', 403 ); }
 	lit_delete( 'posts', array( 'parent_id' => $p->id ) );
 	lit_delete( 'posts', array( 'id' => $p->id ) );
-	lit_back( 'Deleted.', 'ok', 'ask' );
+	if ( $p->parent_id ) {
+		// Without a reply from staff the question is waiting again.
+		$left = array_filter( lit_rows( 'SELECT user_id FROM {posts} WHERE parent_id = %d', $p->parent_id ), function ( $r ) { return lit_is_staff( $r->user_id ); } );
+		if ( ! $left ) { lit_update( 'posts', array( 'answered' => 0 ), $p->parent_id ); }
+		lit_back( 'Reply deleted.', 'ok', 'q' . $p->parent_id );
+	}
+	lit_back( 'Question deleted.' );
 }
 
 function lit_do_note() {
@@ -573,6 +585,21 @@ function lit_do_delete_group() {
 	lit_back( 'Group deleted. Its students are still on the course.' );
 }
 
+/** Admins: put ticked students on a course or a learning path. */
+function lit_do_group_add() {
+	lit_need( 'lit_manage' );
+	list( $kind, $id ) = array_pad( explode( '-', (string) lit_in( 'group' ) ), 2, 0 );
+	$n   = 0;
+	$bad = '';
+	foreach ( array_slice( array_unique( array_map( 'intval', (array) lit_in( 'students', array() ) ) ), 0, 500 ) as $u ) {
+		$r = 'path' === $kind ? lit_approve( $u, array(), get_current_user_id(), array( (int) $id ) ) : lit_approve( $u, array( (int) $id ), get_current_user_id() );
+		if ( is_wp_error( $r ) ) { $bad = $r->get_error_message(); } else { $n++; }
+	}
+	if ( ! $n ) { lit_back( $bad ? $bad : 'Tick at least one student first.', 'bad' ); }
+	$x = lit_row( 'path' === $kind ? 'paths' : 'courses', (int) $id );
+	lit_back( lit_plural( $n, 'student is', 'students are' ) . ' on ' . $x->title . '.' );
+}
+
 function lit_do_add_student() {
 	lit_need( 'lit_teach' );
 	$c = lit_row( 'courses', (int) lit_in( 'course_id' ) );
@@ -723,7 +750,7 @@ function lit_change_settings( $d, $via = 'site', $by = 0 ) {
 	foreach ( array( 'name', 'short', 'email', 'phone', 'signer', 'signer_role' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = mb_substr( sanitize_text_field( $d[ $k ] ), 0, 120 ); } }
 	foreach ( array( 'name', 'short' ) as $k ) { if ( '' === $s[ $k ] ) { $s[ $k ] = lit_default_settings()[ $k ]; } }
 	if ( isset( $d['primary'] ) ) { $v = sanitize_hex_color( $d['primary'] ); if ( $v && 7 === strlen( $v ) ) { $s['primary'] = strtoupper( $v ); } }
-	if ( isset( $d['access'] ) ) { $s['access'] = lit_pick( $d['access'], array( 'approval', 'private', 'open' ), $s['access'] ); }
+	if ( isset( $d['access'] ) ) { $s['access'] = lit_pick( $d['access'], array( 'approval', 'private', 'open', 'manual' ), $s['access'] ); }
 	if ( isset( $d['email_rule'] ) ) { $s['email_rule'] = lit_pick( $d['email_rule'], array( 'gmail', 'gmail_work', 'any' ), $s['email_rule'] ); }
 	if ( isset( $d['mail_rate'] ) ) { $s['mail_rate'] = min( 100, max( 1, (int) $d['mail_rate'] ) ); }
 	foreach ( array( 'home', 'verify' ) as $k ) { if ( isset( $d[ $k ] ) ) { $s[ $k ] = $d[ $k ] ? 1 : 0; } }

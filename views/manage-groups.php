@@ -1,13 +1,13 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-lit_set( 'Groups' );
+lit_set( 'Learning groups' );
 $teachers = get_users( array( 'capability' => 'lit_teach', 'orderby' => 'display_name' ) );
 $groups   = lit_rows( 'SELECT g.*, (SELECT COUNT(*) FROM {enrolments} e WHERE e.group_id = g.id) AS n FROM {groups} g WHERE g.course_id = %d AND g.path_id = 0 ORDER BY g.name', $c->id );
 $groups[] = null;
 ?>
 <div class="wrap narrow">
 	<p class="crumb"><a href="<?php echo esc_url( lit_url( 'manage/course/' . $c->id ) ); ?>"><?php echo esc_html( $c->title ); ?></a></p>
-	<h1>Groups and instructors</h1>
+	<h1>Learning groups</h1>
 	<p class="lede">An instructor sees and marks the work of students in their own groups. New students go into the smallest group, and you can move them from the student's page.</p>
 	<?php foreach ( lit_paths_with( $c->id ) as $p ) : ?><p class="flag">Students who take this course through <a href="<?php echo esc_url( lit_url( 'manage/path/' . $p->id ) ); ?>#team"><?php echo esc_html( $p->title ); ?></a> get their instructor from the path.</p><?php endforeach; ?>
 	<?php foreach ( $groups as $g ) : ?>

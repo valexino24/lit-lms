@@ -7,7 +7,7 @@ $uid   = get_current_user_id();
 $e     = $uid ? lit_enrolment( $c->id, $uid ) : null;
 $can   = lit_can_enrol( $c );
 $here  = lit_url( 'courses/' . $c->slug );
-$open  = 'open' === lit_settings( 'access' );
+$open  = 'self' === lit_join_rule();
 $t     = lit_teachers( $c->id );
 $first = lit_missing_prereq( $c, $uid );
 $mins  = lit_course_minutes( $c->id );
@@ -18,6 +18,7 @@ if ( $e ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'learn/' . $c->s
 <?php elseif ( $inside ) : ?><a class="btn" href="<?php echo esc_url( lit_url( 'learn/' . $c->slug ) ); ?>">View lessons</a><?php if ( lit_can_edit( $c, $uid ) ) : ?><a class="btn btn-line" href="<?php echo esc_url( lit_url( 'manage/course/' . $c->id ) ); ?>">Edit course</a><?php endif; ?>
 <?php elseif ( lit_is_staff( $uid ) ) : ?><p><b>This course is still a draft.</b></p>
 <?php elseif ( ! $can ) : ?><p><b><?php echo 'ended' === lit_course_state( $c ) ? 'This course has ended.' : 'This course is not taking new students.'; ?></b></p>
+<?php elseif ( 'manual' === lit_join_rule() ) : ?><p><b>An admin or instructor adds students to this course.</b><?php if ( ! $uid && lit_can_signup() ) : ?> <a href="<?php echo esc_url( lit_url( 'register' ) ); ?>">Create an account</a> so they can add you.<?php endif; ?></p>
 <?php elseif ( $first && $uid ) : ?><p><b>Finish <a href="<?php echo esc_url( lit_url( 'courses/' . $first->slug ) ); ?>"><?php echo esc_html( $first->title ); ?></a> first.</b> Then you can take this course.</p>
 <?php elseif ( $uid && ! $open && lit_has_requested( $c->id, $uid ) ) : ?><p><b>Enrollment sent.</b> The course opens on your page once an admin or instructor approves it.</p>
 <?php elseif ( $uid ) : echo lit_button( 'enrol', array( 'course_id' => $c->id ), 'Enroll in this course', 'btn' ); // phpcs:ignore ?>
@@ -38,7 +39,7 @@ $cta = ob_get_clean();
 	<div class="cmain">
 		<?php if ( $inside && trim( wp_strip_all_tags( $c->description ) ) ) : ?><div class="prose"><?php echo lit_clean_html( $c->description ); // phpcs:ignore ?></div><?php endif; ?>
 		<h2>What’s in this course</h2>
-		<?php if ( ! $inside ) : ?><p class="lockline"><?php echo lit_icon( 'lock' ); // phpcs:ignore ?> <?php echo $can ? 'Enroll to open these lessons.' : 'These lessons are open to enrolled students.'; ?></p><?php endif; ?>
+		<?php if ( ! $inside ) : ?><p class="lockline"><?php echo lit_icon( 'lock' ); // phpcs:ignore ?> <?php echo $can && 'manual' !== lit_join_rule() ? 'Enroll to open these lessons.' : 'These lessons are open to enrolled students.'; ?></p><?php endif; ?>
 		<div class="panel">
 		<?php foreach ( $weeks as $n => $w ) : $in = array_filter( $items, function ( $i ) use ( $w ) { return (int) $i->week_id === (int) $w->id; } ); ?>
 			<details class="wk"<?php echo $n ? '' : ' open'; ?>><summary><span><small>Week <?php echo (int) $n + 1; ?></small><?php echo 'Week ' . ( $n + 1 ) === $w->title ? '' : esc_html( $w->title ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>

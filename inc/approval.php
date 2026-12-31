@@ -2,10 +2,25 @@
 /**
  * Who gets in. The access setting has three values:
  *   approval  anyone can create an account, but it waits until an admin or instructor puts them on a course
+ *   manual    anyone can create an account, but only admins and instructors put people on courses
  *   private   only admins create accounts
  *   open      anyone can create an account and join a course at once
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/**
+ * How a student gets on a course ($p null) or a learning path: self (at once), ask (needs approval)
+ * or manual (an admin or instructor adds them). A path can have its own rule or follow the setting.
+ */
+function lit_join_rule( $p = null ) {
+	$own = $p ? $p->joining : 'approve'; // "approve" is the old name for following the setting.
+	if ( 'auto' === $own || 'everyone' === $own ) { return 'self'; }
+	if ( 'ask' === $own || 'manual' === $own ) { return $own; }
+	return array( 'open' => 'self', 'manual' => 'manual' )[ lit_settings( 'access' ) ] ?? 'ask';
+}
+
+/** New accounts start as waiting unless students enroll themselves. */
+function lit_new_accounts_wait() { return in_array( lit_settings( 'access' ), array( 'approval', 'manual' ), true ); }
 
 function lit_can_signup() { return 'private' !== lit_settings( 'access' ); }
 
