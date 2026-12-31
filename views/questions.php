@@ -24,8 +24,8 @@ $get  = function ( $k ) { return isset( $_GET[ $k ] ) && is_string( $_GET[ $k ] 
 $show = in_array( $get( 'show' ), array( 'wait', 'done', 'all' ), true ) ? $get( 'show' ) : 'all';
 $only = isset( $names[ (int) $get( 'course' ) ] ) ? (int) $get( 'course' ) : 0;
 $list = array_filter( $every, function ( $p ) use ( $show, $only ) { return ( ! $only || (int) $p->course_id === $only ) && ( 'all' === $show || ( 'done' === $show ) === (bool) $p->answered ); } );
-$seen = (int) get_user_meta( $uid, 'lit_q_seen', true );
-if ( $staff ) { unset( $seen ); } else { update_user_meta( $uid, 'lit_q_seen', time() ); }
+$seen = (int) get_user_meta( $uid, 'lit_q_last', true ); // The newest reply this student has seen, by number, so none is missed.
+if ( $staff ) { unset( $seen ); } else { update_user_meta( $uid, 'lit_q_last', (int) lit_val( 'SELECT MAX(id) FROM {posts} WHERE %d > 0', 1 ) ); }
 // Course, then lesson, then its questions.
 $tree = array();
 foreach ( $list as $p ) { $tree[ $p->course_id ][ $p->item_id ][] = $p; }
@@ -51,7 +51,7 @@ $reply_open = 1 === count( $list );
 	<?php endif; ?>
 	<?php foreach ( $tree as $items ) : $first = reset( $items )[0]; ?>
 	<section class="qcourse"><h2><?php echo esc_html( $first->course_title ); ?></h2>
-		<?php foreach ( $items as $qs ) : $wait = count( array_filter( $qs, function ( $p ) { return ! $p->answered; } ) ); $fresh = 0; if ( ! $staff ) { foreach ( $qs as $p ) { foreach ( $p->replies as $r ) { $fresh += $r->created_at > $seen && (int) $r->user_id !== $uid ? 1 : 0; } } } ?>
+		<?php foreach ( $items as $qs ) : $wait = count( array_filter( $qs, function ( $p ) { return ! $p->answered; } ) ); $fresh = 0; if ( ! $staff ) { foreach ( $qs as $p ) { foreach ( $p->replies as $r ) { $fresh += $r->id > $seen && (int) $r->user_id !== $uid ? 1 : 0; } } } ?>
 		<details class="bweek qlesson"<?php echo $wait || $fresh || 1 === count( $list ) ? ' open' : ''; ?>><summary><span class="dot"><?php echo lit_icon( $qs[0]->item_type ); // phpcs:ignore ?></span><span class="what"><b><?php echo esc_html( $qs[0]->item_title ); ?></b><small><?php echo esc_html( lit_plural( count( $qs ), 'question' ) ); ?></small></span><?php if ( $fresh ) : ?><span class="tag tag-done"><?php echo esc_html( lit_plural( $fresh, 'new reply', 'new replies' ) ); ?></span><?php elseif ( $wait && $staff ) : ?><span class="tag tag-waiting"><?php echo (int) $wait; ?> to answer</span><?php endif; ?><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
 			<div class="qs"><?php foreach ( $qs as $p ) { $can_reply = true; require LIT_DIR . 'views/part-thread.php'; } ?>
 			<p><a href="<?php echo esc_url( lit_url( 'learn/' . $qs[0]->slug . '/' . $qs[0]->item_id ) ); ?>">Open this <?php echo esc_html( strtolower( lit_type_name( $qs[0]->item_type ) ) ); ?></a></p></div></details>

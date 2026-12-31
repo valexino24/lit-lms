@@ -66,7 +66,7 @@ function lit_question_threads( $user_id, $show = 'all', $course_id = 0 ) {
 
 /** How many replies this student has not seen yet. */
 function lit_new_replies( $user_id ) {
-	return (int) lit_val( 'SELECT COUNT(*) FROM {posts} r JOIN {posts} p ON p.id = r.parent_id WHERE p.user_id = %d AND r.user_id <> %d AND r.created_at > %d', $user_id, $user_id, (int) get_user_meta( $user_id, 'lit_q_seen', true ) );
+	return (int) lit_val( 'SELECT COUNT(*) FROM {posts} r JOIN {posts} p ON p.id = r.parent_id WHERE p.user_id = %d AND r.user_id <> %d AND r.id > %d', $user_id, $user_id, (int) get_user_meta( $user_id, 'lit_q_last', true ) );
 }
 
 /** Questions nobody on staff has answered yet. */
