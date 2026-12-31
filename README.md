@@ -69,3 +69,7 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 - Each certificate carries a QR code (`inc/qr.php`, no outside service) that opens `/verify/{number}`, which says whether it is genuine. `sign_text` is the signature in the handwriting font, used when no signature picture is uploaded.
 
 **Logo (3.8.1).** `assets/logo.webp` is the mark, `icon-64/180/512.png` the tab and phone icons, `email-logo.png` the mark with LIT for emails. Replace all of them together.
+
+## 3.9.0
+- `inc/images.php`: `lit_pic()` prints every picture with light WebP copies (480, 960, up to 1600 wide) kept in uploads/lit-img. Copies are made after a page has been sent, the first time a picture is seen. Originals are untouched. Bundled photos have a `-480.webp` beside them.
+- `inc/empty.php`: `lit_empty( drawing, title, text, links )` for any page with nothing on it. Drawings are in `lit_art()` and follow the main colour.

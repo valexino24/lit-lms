@@ -8,8 +8,9 @@ $paths   = lit_assignable_paths( get_current_user_id() );
 ?>
 <div class="wrap">
 	<h1>Requests</h1>
-	<p class="lede"><?php echo $list ? 'Tick what to give each person, then approve. They can start learning straight away.' : 'Nobody is waiting. New sign-ups and course requests appear here.'; ?></p>
+	<p class="lede"><?php echo $list ? 'Tick what to give each person, then approve. They can start learning straight away.' : 'New sign-ups and course requests appear here for you to approve.'; ?></p>
 	<?php if ( $list && ! $courses && ! $paths ) : ?><p class="flag"><?php echo $admin ? 'Publish a course first, so you have somewhere to put people.' : 'You do not have a group on a published course yet, so an admin needs to handle these.'; ?></p><?php endif; ?>
+	<?php if ( ! $list ) { echo lit_empty( 'requests', 'Nobody is waiting', 'When someone signs up or asks for a course, you will see their name here and can approve them in one step.', array( 'See students' => 'students' ) ); } // phpcs:ignore ?>
 	<div class="shelf">
 	<?php foreach ( $list as $w ) : ?>
 		<div class="ask panel">

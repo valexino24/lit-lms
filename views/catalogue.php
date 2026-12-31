@@ -8,8 +8,9 @@ usort( $courses, 'lit_soonest' );
 ?>
 <div class="wrap">
 	<h1><?php echo $q ? 'Courses matching “' . esc_html( $q ) . '”' : 'Browse courses'; ?></h1>
-	<?php if ( ! $courses ) : ?><p class="lede"><?php echo $q ? 'Nothing matches that. Try a shorter word, or <a href="' . esc_url( lit_url( 'courses' ) ) . '">see every course</a>.' : 'No courses are open yet. Check back soon.'; ?></p><?php endif; ?>
 	<?php $paths = lit_rows( "SELECT * FROM {paths} WHERE status = 'published' AND ( title LIKE %s OR summary LIKE %s ) ORDER BY starts_at", $like, $like ); ?>
-	<?php if ( $paths ) : ?><h2>Learning paths</h2><div class="pathcards"><?php foreach ( $paths as $p ) { require LIT_DIR . 'views/part-pathcard.php'; } ?></div><h2>Single courses</h2><?php endif; ?>
+	<?php $GLOBALS['lit_eager'] = 1;
+	if ( ! $courses && ! $paths ) { echo $q ? lit_empty( 'search', 'Nothing matches that', 'Try a shorter word, or look through every course.', array( 'See every course' => 'courses' ) ) : lit_empty( 'courses', 'No courses are open yet', 'New courses will appear here. Please check back soon.', array( 'Go to the home page' => lit_home_url() ) ); } // phpcs:ignore ?>
+	<?php if ( $paths ) : ?><h2>Learning paths</h2><div class="pathcards"><?php foreach ( $paths as $p ) { require LIT_DIR . 'views/part-pathcard.php'; } ?></div><?php if ( $courses ) : ?><h2>Single courses</h2><?php endif; endif; ?>
 	<div class="cards"><?php foreach ( $courses as $c ) { require LIT_DIR . 'views/part-card.php'; } ?></div>
 </div>

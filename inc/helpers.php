@@ -220,11 +220,13 @@ function lit_shade( $hex, $amount ) {
 }
 
 /** Course picture: the uploaded one, or one of the photos that come with the plugin. */
-function lit_thumb( $c, $minutes = 0 ) {
+function lit_thumb( $c, $minutes = 0, $sizes = '(max-width:47.99rem) 94vw, 24rem' ) {
 	$badge = $minutes ? '<span class="badge">' . esc_html( $minutes >= 60 ? floor( $minutes / 60 ) . 'h ' . ( $minutes % 60 ? $minutes % 60 . 'm' : '' ) : $minutes . 'm' ) . '</span>' : '';
 	$mine  = array( 'notes', 'together', 'listening', 'teaching', 'women', 'crew' );
-	$src   = lit_img( $c->image ? $c->image : 'photo:' . ( isset( $c->course_ids ) ? 'forth' : $mine[ (int) $c->id % 6 ] ) );
-	return '<div class="thumb16"><img src="' . esc_url( $src ) . '" alt="" loading="lazy">' . $badge . '</div>';
+	$src   = ( $c->image ? $c->image : 'photo:' . ( isset( $c->course_ids ) ? 'forth' : $mine[ (int) $c->id % 6 ] ) );
+	$first = ! empty( $GLOBALS['lit_eager'] ); // Only the first cover on a page that opens with them.
+	$GLOBALS['lit_eager'] = 0;
+	return '<div class="thumb16">' . lit_pic( $src, $sizes, $first, 1000 ) . $badge . '</div>';
 }
 
 function lit_course_minutes( $id ) { return (int) lit_val( 'SELECT COALESCE(SUM(minutes),0) FROM {items} WHERE course_id = %d', $id ); }

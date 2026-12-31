@@ -297,8 +297,8 @@ function lit_keep_picture( $tmp ) {
 }
 
 /** The LIT mark: a leader rising from an open book and lifting a flag in the programme's colour. */
-function lit_logo() {
-	return '<img class="logo" src="' . esc_url( LIT_URL . 'assets/logo.webp?v=' . LIT_VERSION ) . '" alt="" width="640" height="591">';
+function lit_logo( $sizes = '3rem' ) {
+	return '<img class="logo" src="' . esc_url( LIT_URL . 'assets/logo.webp?v=' . LIT_VERSION ) . '" srcset="' . esc_url( LIT_URL . 'assets/logo-192.webp?v=' . LIT_VERSION ) . ' 192w, ' . esc_url( LIT_URL . 'assets/logo.webp?v=' . LIT_VERSION ) . ' 640w" sizes="' . esc_attr( $sizes ) . '" alt="" width="640" height="591">';
 }
 
 /** The logo as an icon for browser tabs and phone home screens. Sizes: 64, 180 (on white) and 512. */

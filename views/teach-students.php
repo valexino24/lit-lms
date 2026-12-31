@@ -45,7 +45,7 @@ if ( ! $c ) :
 		<h3>Courses</h3><ul class="items"><?php foreach ( $list as $g ) { $row( $g->course_id, $g->course_title, lit_plural( $g->n, 'student' ) . ( $all && $g->instructor_id ? ', with ' . lit_name( $g->instructor_id ) : '' ), 0 ); } ?></ul>
 	</section>
 	<?php endforeach; ?>
-	<?php if ( ! $paths && ! $named ) : ?><div class="empty"><p><?php echo $all ? 'No learning groups yet. Create a learning path and choose its instructors.' : 'You have not been given a learning group yet. An admin does this from the learning path or the course.'; ?></p></div><?php endif; ?>
+	<?php if ( ! $paths && ! $named ) : ?><?php echo $all ? lit_empty( 'groups', 'No learning groups yet', 'A learning group is an instructor and the students they look after. Create a learning path, then choose who teaches it.', array( 'Create a learning path' => 'manage/newpath', 'See instructors' => 'manage/instructors' ) ) : lit_empty( 'groups', 'You are not in a learning group yet', 'An admin will give you a learning path or course to teach. Your students will then appear here. Until then you can read through the lessons.', array( 'Look through the courses' => 'courses' ) ); // phpcs:ignore ?><?php endif; ?>
 </div>
 <?php else :
 	lit_set( 'Students: ' . $c->title );
@@ -65,7 +65,7 @@ if ( ! $c ) :
 		</a></li>
 	<?php endforeach; ?>
 	</ul>
-	<?php if ( ! $rows ) : ?><div class="empty"><p>No students yet.</p></div><?php endif; ?>
+	<?php if ( ! $rows ) : ?><?php echo lit_empty( 'students', 'No students on this course yet', $all ? 'Add someone by email below, or approve the people who asked to join.' : 'Students appear here once they are added to your group.', $all ? array( 'See requests' => 'teach/requests' ) : array(), true ); // phpcs:ignore ?><?php endif; ?>
 	<form method="post" class="bar"><?php echo lit_nonce( 'add_student' ); // phpcs:ignore ?><input type="hidden" name="course_id" value="<?php echo (int) $c->id; ?>"><label>Add someone by email<input type="email" name="email" required></label><button class="btn">Add to course</button></form>
 </div>
 <?php endif; ?>

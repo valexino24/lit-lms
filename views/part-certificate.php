@@ -15,7 +15,7 @@ $fit    = function ( $t, $size, $room ) { return min( $size, (int) round( $size 
 ?>
 	<div class="cert"><div class="cert-in">
 		<img class="cert-bg" src="<?php echo esc_url( LIT_URL . 'assets/cert-bg.webp?v=' . LIT_VERSION ); ?>" alt="">
-		<div class="cert-logos"><span><?php echo $s['logo'] ? '<img src="' . esc_url( $s['logo'] ) . '" alt="' . esc_attr( $s['name'] ) . '">' : lit_logo() . '<b>' . esc_html( $s['short'] ) . '</b>'; // phpcs:ignore ?></span><img src="<?php echo esc_url( $s['partner_logo'] ? $s['partner_logo'] : LIT_URL . 'assets/spiritbreed.webp' ); ?>" alt="Spiritbreed Ministry"></div>
+		<div class="cert-logos"><span><?php echo $s['logo'] ? '<img src="' . esc_url( $s['logo'] ) . '" alt="' . esc_attr( $s['name'] ) . '">' : lit_logo( '30rem' ) . '<b>' . esc_html( $s['short'] ) . '</b>'; // phpcs:ignore ?></span><img src="<?php echo esc_url( $s['partner_logo'] ? $s['partner_logo'] : LIT_URL . 'assets/spiritbreed.webp' ); ?>" alt="Spiritbreed Ministry"></div>
 		<h1 class="cert-t" data-c="cert_title" style="--n:<?php echo (int) $fit( $s['cert_title'], 233, 11.5 ); ?>"><?php echo esc_html( $s['cert_title'] ); ?></h1>
 		<p class="cert-of"><span data-c="cert_kind" style="--n:<?php echo (int) $fit( $s['cert_kind'], 75, 24 ); ?>"><?php echo esc_html( $s['cert_kind'] ); ?></span></p>
 		<p class="cert-k" data-c="cert_intro"><?php echo esc_html( $s['cert_intro'] ); ?></p>

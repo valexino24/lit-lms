@@ -8,7 +8,7 @@ $to   = lit_in( 'to', isset( $_GET['to'] ) && is_string( $_GET['to'] ) ? sanitiz
 $wait = (int) lit_val( 'SELECT COUNT(*) FROM {notices} WHERE mail = 1' );
 ?>
 <div class="wrap narrow"><h1>Messages</h1><p class="lede">Write to your students. It reaches them by email and in their notices, and replies come to your email address.</p>
-	<?php if ( ! $who ) : ?><p class="flag">You have no learning group yet, so there is nobody to write to.</p><?php else : ?>
+	<?php if ( ! $who ) : ?><?php echo lit_empty( 'messages', 'Nobody to write to yet', 'Once students join a course or learning path, you can write to them from here.', array( 'See students' => 'students' ), true ); // phpcs:ignore ?><?php else : ?>
 	<form method="post" class="stack panel pad" data-confirm="Send this message?"><?php echo lit_nonce( 'message' ); // phpcs:ignore ?>
 		<label>To<select name="to" required><option value="">Choose</option><?php foreach ( $who as $k => $t ) : ?><option value="<?php echo esc_attr( $k ); ?>"<?php selected( $to, $k ); ?>><?php echo esc_html( $t ); ?></option><?php endforeach; ?></select></label>
 		<label>Subject<input name="subject" required maxlength="150" value="<?php echo esc_attr( lit_in( 'subject' ) ); ?>"></label>

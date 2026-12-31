@@ -9,8 +9,9 @@ $only  = array_filter( $staff, function ( $u ) use ( $list ) { return ! in_array
 ?>
 <div class="wrap">
 	<h1>Instructors</h1>
-	<p class="lede"><?php echo $list ? 'Who is teaching what, and what is waiting for them.' : 'You have no instructors yet. Add one here, then choose their learning path or course.'; ?></p>
+	<p class="lede"><?php echo $list ? 'Who is teaching what, and what is waiting for them.' : 'People who teach, mark work and answer questions.'; ?></p>
 	<?php require LIT_DIR . 'views/part-addstaff.php'; ?>
+	<?php if ( ! $list ) { echo lit_empty( 'instructors', 'No instructors yet', 'Add someone above, then choose the learning path or course they will teach. Their students, marking and questions will show here.', array( 'See the learning paths' => 'manage/paths' ) ); } // phpcs:ignore ?>
 	<div class="icards"><?php foreach ( $list as list( $u, $x ) ) : ?>
 	<section class="bweek lgroup icard"><header><span class="face"><?php echo esc_html( mb_strtoupper( mb_substr( $u->display_name, 0, 1 ) ) ); ?></span><div><h2><?php echo esc_html( $u->display_name ); ?></h2><p><?php echo esc_html( $u->user_email ); ?><br>Last seen: <?php echo esc_html( lcfirst( lit_seen( $u->ID ) ) ); ?></p></div><?php if ( lit_is_off( $u->ID ) ) : ?><span class="tag tag-failed">Off</span><?php elseif ( $x->wait || $x->mark ) : ?><span class="tag tag-waiting">Has work waiting</span><?php elseif ( $x->students ) : ?><span class="tag tag-done">Up to date</span><?php endif; ?></header>
 		<dl class="rows"><div><dt>Students</dt><dd><?php echo $x->students ? '<a href="' . esc_url( lit_url( 'students', array( 'teacher' => $u->ID ) ) ) . '">' . esc_html( lit_plural( $x->students, 'student' ) ) . '</a>' : 'None yet'; // phpcs:ignore ?></dd></div>

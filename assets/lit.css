@@ -348,7 +348,17 @@ aside .rich-box{min-height:7rem}
 .flag{padding:.8rem 1.1rem;border-radius:var(--r);background:#FFF4D6;margin:1rem 0}
 .deadline{color:var(--soft)}
 .deadline b{color:var(--ink)}
-.empty{padding-block:1.5rem}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;padding:clamp(1.75rem,6vw,3.5rem) 1.25rem;margin-block:1.25rem;background:#fff;border:1px solid var(--line);border-radius:1.25rem}
+.empty h2{margin:.75rem 0 0;font-size:1.375rem}
+.empty p{margin:0;max-width:44ch;color:var(--soft,#5f5a5c)}
+.empty .acts{margin-top:.875rem;justify-content:center;max-width:none}
+.art{width:min(15rem,70vw);height:auto;display:block}
+.empty-s{padding-block:1.75rem}
+.empty-s .art{width:9.5rem}
+.empty-s h2{font-size:1.125rem}
+.mid{text-align:center}
+.mid .art{margin:0 auto 1rem}
+.mid .acts{justify-content:center}
 
 /* Lists */
 .items{list-style:none;margin:0;padding:0}

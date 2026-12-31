@@ -36,7 +36,7 @@ $reply_open = 1 === count( $list );
 <div class="wrap narrow">
 	<h1><?php echo $staff ? 'Student questions' : 'My questions'; ?></h1>
 	<p class="lede"><?php
-	if ( ! $every ) { echo $staff ? 'When a student asks something under a lesson, it appears here for you to answer.' : 'You have not asked anything yet. Open any lesson and choose “Ask a question” below it. The reply appears here.'; }
+	if ( ! $every ) { echo $staff ? 'Questions students ask under their lessons.' : 'Questions you ask under your lessons, and the replies.'; }
 	elseif ( $staff ) { echo $count['wait'] ? esc_html( lit_plural( $count['wait'], 'question needs', 'questions need' ) . ' a reply.' ) : 'Every question has a reply.'; }
 	else { echo 'Questions you asked under your lessons, and the replies.'; }
 	?></p>
@@ -58,6 +58,10 @@ $reply_open = 1 === count( $list );
 		<?php endforeach; ?>
 	</section>
 	<?php endforeach; ?>
-	<?php if ( $every && ! $list ) : ?><div class="empty"><p><?php echo 'wait' === $show ? 'Nothing is waiting for a reply.' : 'There are no questions here.'; ?></p></div><?php endif; ?>
-	<?php if ( ! $every && ! $staff ) : ?><p><a class="btn" href="<?php echo esc_url( lit_url( 'learn' ) ); ?>">Go to my learning</a></p><?php endif; ?>
+	<?php // phpcs:disable
+	if ( ! $every && $staff ) { echo lit_empty( 'questions', 'No questions yet', 'When a student asks something under a lesson, it appears here with the lesson name, ready for a reply.', $admin ? array( 'See students' => 'students' ) : array( 'See my learning groups' => 'teach/students' ) ); }
+	elseif ( ! $every ) { echo lit_empty( 'questions', 'You have not asked anything yet', 'Open any lesson and choose “Ask a question” below it. Your instructor’s reply will appear here.', array( 'Go to my learning' => 'learn' ) ); }
+	elseif ( ! $list && 'wait' === $show ) { echo lit_empty( 'done', $staff ? 'Every question has a reply' : 'All your questions have replies', $staff ? 'New ones will appear here as students ask them.' : 'Ask another one under any lesson.', array( 'See all questions' => $link( 'all', $only ) ) ); }
+	elseif ( ! $list ) { echo lit_empty( 'questions', 'done' === $show ? 'Nothing has been answered yet' : 'No questions on this course', 'done' === $show ? 'Questions move here once they have a reply.' : 'Choose another course, or see them all.', array( 'See all questions' => 'questions' ) ); }
+	// phpcs:enable ?>
 </div>

@@ -9,8 +9,12 @@ $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by
 ?>
 <div class="wrap">
 	<h1>Marking</h1>
-	<p class="lede"><?php echo $wait ? esc_html( lit_plural( count( $wait ), 'piece' ) . ' of work waiting, oldest first.' ) : 'Nothing is waiting to be marked.'; ?></p>
+	<p class="lede"><?php echo $wait ? esc_html( lit_plural( count( $wait ), 'piece' ) . ' of work waiting, oldest first.' ) : 'Work your students hand in.'; ?></p>
 	<?php $asks = count( lit_open_questions( $uid ) ); if ( $asks ) : ?><p class="flag"><?php echo esc_html( lit_plural( $asks, 'student question needs', 'student questions need' ) ); ?> a reply. <a href="<?php echo esc_url( lit_url( 'questions', array( 'show' => 'wait' ) ) ); ?>">Open questions</a></p><?php endif; ?>
+	<?php // phpcs:disable
+	if ( ! $all && ! lit_val( 'SELECT COUNT(*) FROM {groups} WHERE instructor_id = %d', $uid ) ) { echo lit_empty( 'groups', 'You are not in a learning group yet', 'An admin will give you a learning path or course to teach. Work from your students will then arrive here.', array( 'Look through the courses' => 'courses' ) ); }
+	elseif ( ! $wait ) { echo lit_empty( 'marking', $done ? 'All caught up' : 'No work to mark yet', $done ? 'Everything handed in has been marked.' : 'Assignments and written answers arrive here as students hand them in, oldest first.', $all ? array( 'See students' => 'students' ) : array( 'See my students' => 'students' ), (bool) $done ); }
+	// phpcs:enable ?>
 	<?php foreach ( array( array( $wait, '' ), array( $done, 'Recently marked' ) ) as list( $rows, $head ) ) : if ( ! $rows ) { continue; } ?>
 	<?php if ( $head ) : ?><h2><?php echo esc_html( $head ); ?></h2><?php endif; ?>
 	<ul class="items list">
@@ -23,5 +27,4 @@ $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by
 	<?php endforeach; ?>
 	</ul>
 	<?php endforeach; ?>
-	<?php if ( ! $all && ! lit_val( 'SELECT COUNT(*) FROM {groups} WHERE instructor_id = %d', $uid ) ) : ?><div class="empty"><p>You have not been given a learning group yet. An admin does this from the learning path or the course.</p></div><?php endif; ?>
 </div>
