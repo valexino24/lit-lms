@@ -19,7 +19,7 @@ function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = 
 	$s    = lit_settings();
 	$off  = $optional ? lit_url( 'mail-off', array( 'u' => $user->ID, 'k' => lit_mail_key( $user->ID ) ) ) : '';
 	$home = home_url( '/' );
-	$logo = $s['logo'] ? $s['logo'] : LIT_URL . 'assets/email-logo.png';
+	$logo = $s['logo'] ? $s['logo'] : LIT_URL . 'assets/email-logo.png?v=' . LIT_VERSION;
 	$c    = esc_attr( $s['primary'] );
 	$html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' . esc_html( $subject ) . '</title></head><body style="margin:0;background:#F6F5F6">'
 		. '<div style="display:none;max-height:0;overflow:hidden">' . esc_html( mb_substr( preg_replace( '/\s+/', ' ', $body ), 0, 110 ) ) . '</div>'

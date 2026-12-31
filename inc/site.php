@@ -298,5 +298,14 @@ function lit_keep_picture( $tmp ) {
 
 /** The LIT mark: a leader rising from an open book and lifting a flag in the programme's colour. */
 function lit_logo() {
-	return '<svg class="logo" viewBox="0 0 52 48" aria-hidden="true"><path fill="var(--main)" d="M35.600 2.600c4.200-2.500 8 1.700 15.400-.5-1.600 3-1.700 5.400-1 9.300-6.900 1.700-10.800-2-15.900.6z"/><path fill="' . lit_shade( lit_settings( 'primary' ), 0.2 ) . '" d="M35.600 2.600c4.200-2.500 8 1.700 15.400-.5-4.300 4.600-10.200 2.600-16.200 5.600z"/><g fill="var(--fig,#2A1519)"><path d="M35.900 1.300a1.150 1.150 0 0 1 1 1.300L33.800 23.500l-2.300-.3L34.600 2.300a1.150 1.150 0 0 1 1.300-1z"/><circle cx="21.800" cy="12.600" r="5"/><path d="M24.200 38.500C23.400 30.800 19.500 25.700 9.600 23.600c-1.700-.4-1.500-2.700.3-2.700 5.600 0 9.600.5 13.200 2.200 3.900-.6 6.300-3.400 8.200-7.500 1-2 3.900-1 3.300 1.200-1.300 5-3.500 8.400-6.400 11-2.300 2.300-3.500 5.500-4 10.700z"/><path d="M3 33.800c8-1.500 15.500.2 20 5.300V47C17.500 42.800 10.300 41.600 3 43zM45.400 33.800c-8-1.500-15.500.2-20 5.300V47c5.500-4.200 12.700-5.400 20-4z"/></g></svg>';
+	return '<img class="logo" src="' . esc_url( LIT_URL . 'assets/logo.webp?v=' . LIT_VERSION ) . '" alt="" width="640" height="591">';
 }
+
+/** The logo as an icon for browser tabs and phone home screens. Sizes: 64, 180 (on white) and 512. */
+function lit_icon_url( $size = 64 ) { return LIT_URL . 'assets/icon-' . ( $size <= 64 ? 64 : ( $size <= 192 ? 180 : 512 ) ) . '.png?v=' . LIT_VERSION; }
+
+// The same icon for the WordPress dashboard, its login page and /favicon.ico.
+add_filter( 'get_site_icon_url', function ( $url, $size ) { return lit_icon_url( (int) $size ); }, 10, 2 );
+add_action( 'login_head', function () { echo '<style>#login h1 a,.login h1 a{background-image:url(' . esc_url( LIT_URL . 'assets/icon-512.png?v=' . LIT_VERSION ) . ');background-size:contain;width:96px;height:96px}</style>'; } );
+add_filter( 'login_headerurl', function () { return home_url( '/' ); } );
+add_filter( 'login_headertext', function () { return lit_settings( 'name' ); } );

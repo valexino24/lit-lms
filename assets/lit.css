@@ -592,7 +592,6 @@ details.qcard label{display:block}
 .foot p{color:#D9C5CA}
 .foot a{color:#fff;text-decoration-color:#9C7C84}
 .foot-b{display:flex;align-items:center;gap:.75rem;font-size:1.125rem}
-.foot .logo{--fig:#fff;--main:var(--glow)}
 
 /* Course page: dark band with the picture, then the titles */
 main:has(>.cband)>.flashbox{padding-bottom:1.25rem!important}

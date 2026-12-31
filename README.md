@@ -67,3 +67,5 @@ Rules to keep: being on a course (a row in `enrolments`) is the only thing that 
 
 ## Added in 3.8
 - Each certificate carries a QR code (`inc/qr.php`, no outside service) that opens `/verify/{number}`, which says whether it is genuine. `sign_text` is the signature in the handwriting font, used when no signature picture is uploaded.
+
+**Logo (3.8.1).** `assets/logo.webp` is the mark, `icon-64/180/512.png` the tab and phone icons, `email-logo.png` the mark with LIT for emails. Replace all of them together.
