@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-lit_set( 'Marking' );
+lit_set( 'Student score' );
 $uid = get_current_user_id();
 $all = current_user_can( 'lit_manage' );
 $sql = 'SELECT s.*, i.title AS item_title, i.type, c.title AS course_title, g.name AS group_name FROM {submissions} s JOIN {items} i ON i.id = s.item_id JOIN {courses} c ON c.id = s.course_id JOIN {enrolments} e ON e.course_id = s.course_id AND e.user_id = s.user_id LEFT JOIN {groups} g ON g.id = e.group_id WHERE ' . ( $all ? '%d > 0' : 'g.instructor_id = %d' );
@@ -8,7 +8,7 @@ $wait = lit_rows( $sql . " AND s.status = 'submitted' ORDER BY s.submitted_at LI
 $done = lit_rows( $sql . " AND s.status IN ('graded','returned') AND s.graded_by > 0 ORDER BY s.graded_at DESC LIMIT 30", $uid );
 ?>
 <div class="wrap">
-	<h1>Marking</h1>
+	<h1>Student score</h1>
 	<p class="lede"><?php echo $wait ? esc_html( lit_plural( count( $wait ), 'piece' ) . ' of work waiting, oldest first.' ) : 'Work your students hand in.'; ?></p>
 	<?php $asks = count( lit_open_questions( $uid ) ); if ( $asks ) : ?><p class="flag"><?php echo esc_html( lit_plural( $asks, 'student question needs', 'student questions need' ) ); ?> a reply. <a href="<?php echo esc_url( lit_url( 'questions', array( 'show' => 'wait' ) ) ); ?>">Open questions</a></p><?php endif; ?>
 	<?php // phpcs:disable

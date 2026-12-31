@@ -11,11 +11,11 @@ if ( current_user_can( 'lit_manage' ) ) {
 		array( 'manage', 'Overview', 'home' ),
 		array( 'manage/courses', 'Courses', 'book', 1 ), array( 'manage/paths', 'Paths', 'cap' ), array( 'manage/certificates', 'Certificates', 'exam' ),
 		array( 'students', 'Students', 'people', 1 ), array( 'manage/instructors', 'Instructors', 'people' ), array( 'teach/requests', 'Requests', 'approve' ),
-		array( 'teach', 'Marking', 'inbox', 1 ), array( 'questions', 'Questions', 'feedback' ), array( 'teach/message', 'Messages', 'bell' ),
+		array( 'teach', 'Student score', 'inbox', 1 ), array( 'questions', 'Questions', 'feedback' ), array( 'teach/message', 'Messages', 'bell' ),
 		array( 'manage/pages', 'Website', 'browse', 1 ), array( 'manage/settings', 'Settings', 'gear' ),
 	);
 } elseif ( current_user_can( 'lit_teach' ) ) {
-	$menu = array( array( 'teach', 'Marking', 'inbox' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'questions', 'Questions', 'feedback' ), array( 'students', 'My students', 'people' ), array( 'teach/students', 'My courses', 'cap' ), array( 'courses', 'All courses', 'book' ) );
+	$menu = array( array( 'teach', 'Student score', 'inbox' ), array( 'teach/requests', 'Requests', 'approve' ), array( 'questions', 'Questions', 'feedback' ), array( 'students', 'My students', 'people' ), array( 'teach/students', 'My courses', 'cap' ), array( 'courses', 'All courses', 'book' ) );
 	if ( lit_val( 'SELECT id FROM {editors} WHERE user_id = %d LIMIT 1', $user->ID ) ) { $menu[] = array( 'teach/editing', 'Editing', 'assignment' ); }
 	// Someone who was a student before they became an instructor can still reach their old courses.
 	if ( lit_val( 'SELECT id FROM {enrolments} WHERE user_id = %d LIMIT 1', $user->ID ) ) { $menu[] = array( 'learn', 'My learning', 'cap' ); }
