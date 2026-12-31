@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function lit_default_settings() {
 	return array(
-		'name'      => 'Leadership in Training',
+		'name'      => 'Leaders in Training',
 		'short'     => 'LIT',
 		'email_rule' => 'gmail_work', // gmail, gmail_work or any. See inc/guard.php.
 		'verify'    => 1,
@@ -20,7 +20,7 @@ function lit_default_settings() {
 		'partner_logo' => '', // Empty shows assets/spiritbreed.webp.
 		'headline'  => 'Learn to lead, one week at a time',
 		'intro'     => 'Short church leadership courses with an instructor who reads your work. Follow them from your phone, at the same pace as your group.',
-		'about'     => 'Leadership in Training prepares men and women to serve well in the church and wherever God has placed them.',
+		'about'     => 'Leaders in Training prepares men and women to serve well in the church and wherever God has placed them.',
 		'email'     => '',
 		'phone'     => '',
 		'primary'   => '#7A1230',

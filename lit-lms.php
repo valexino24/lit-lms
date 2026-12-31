@@ -1,17 +1,17 @@
 <?php
 /**
  * Plugin Name: LIT Learning Platform
- * Description: Leadership in Training: courses that open week by week, with student, instructor and admin areas.
- * Version: 3.8.2
+ * Description: Leaders in Training: courses that open week by week, with student, instructor and admin areas.
+ * Version: 3.8.3
  * Requires at least: 6.2
  * Requires PHP: 7.4
- * Author: Leadership in Training
+ * Author: Leaders in Training
  * License: GPL-2.0-or-later
  * Text Domain: lit-lms
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'LIT_VERSION', '3.8.2' );
+define( 'LIT_VERSION', '3.8.3' );
 define( 'LIT_FILE', __FILE__ );
 define( 'LIT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LIT_URL', plugin_dir_url( __FILE__ ) );

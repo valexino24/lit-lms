@@ -13,6 +13,11 @@ function lit_from_email() {
 	return is_email( $v ) ? $v : '';
 }
 
+// Emails WordPress writes itself, such as password resets, use the same sender and name.
+add_filter( 'wp_mail_from', function ( $was ) { $v = lit_from_email(); return $v && 0 === strpos( (string) $was, 'wordpress@' ) ? $v : $was; } );
+add_filter( 'wp_mail_from_name', function ( $was ) { return 'WordPress' === $was ? lit_settings( 'name' ) : $was; } );
+add_filter( 'retrieve_password_title', function () { return 'Reset your ' . lit_settings( 'short' ) . ' password'; } );
+
 /** Send one email straight away. */
 function lit_mail_now( $user, $subject, $body, $url, $reply_to = 0, $optional = false ) {
 	if ( ! $user || preg_match( '/@example\.(com|test|org)$/', $user->user_email ) && ! defined( 'LIT_TEST_MAIL' ) ) { return true; } // Demo accounts.
