@@ -36,7 +36,7 @@ $cta = ob_get_clean();
 	<div class="cmain">
 		<?php if ( trim( wp_strip_all_tags( $p->description ) ) ) : ?><div class="prose"><?php echo lit_clean_html( $p->description ); // phpcs:ignore ?></div><?php endif; ?>
 		<h2>Courses in this path</h2>
-		<?php if ( ! $m ) : ?><p class="lockline"><?php echo lit_icon( 'lock' ); // phpcs:ignore ?> Take them in this order. Each one opens when you finish the one before.</p><?php endif; ?>
+		<?php if ( ! $m ) : ?><p class="lockline"><?php echo lit_icon( 'lock' ); // phpcs:ignore ?> <?php echo lit_path_pace( $p ) ? 'Take them in this order. Each one opens in its own week, once you have finished the one before.' : 'Take them in this order. Each one opens when you finish the one before.'; ?></p><?php endif; ?>
 		<?php require LIT_DIR . 'views/part-pathsteps.php'; ?>
 	</div>
 	<aside class="cside"><div class="panel pad">
@@ -44,8 +44,9 @@ $cta = ob_get_clean();
 		<dl class="rows">
 			<div><dt>Starts</dt><dd><?php echo esc_html( 'rolling' === $p->schedule && ! $m ? 'The day you join' : lit_date( lit_path_start( $p, $m ) ) ); ?></dd></div>
 			<div><dt>Finish by</dt><dd><?php echo esc_html( $end ? lit_close_date( $end ) : lit_plural( $p->days, 'day' ) . ' after you join' ); ?></dd></div>
-			<div><dt>Courses</dt><dd><?php echo count( lit_path_courses( $p ) ); ?></dd></div>
-			<?php if ( $mins ) : ?><div><dt>Study time</dt><dd>About <?php echo esc_html( $mins < 90 ? $mins . ' minutes' : lit_plural( (int) round( $mins / 60 ), 'hour' ) ); ?></dd></div><?php endif; ?>
+			<?php if ( lit_path_weeks( $p ) ) : ?><div><dt>Length</dt><dd><?php echo esc_html( lit_plural( lit_path_weeks( $p ), 'week' ) ); ?></dd></div><?php endif; ?>
+			<div><dt>Courses</dt><dd><?php echo count( lit_path_courses( $p ) ); ?><?php echo lit_path_pace( $p ) ? ', ' . ( 1 === lit_path_pace( $p ) ? 'one' : 'two' ) . ' a week' : ''; ?></dd></div>
+			<?php if ( $mins ) : ?><div><dt>Study time</dt><dd>About <?php echo esc_html( lit_span( $mins ) ); ?><?php if ( lit_path_weeks( $p ) ) : ?> in all<?php endif; ?></dd></div><?php endif; ?>
 			<?php if ( $p->certificate ) : ?><div><dt>Certificate</dt><dd>Yes, when you finish every course</dd></div><?php endif; ?>
 		</dl>
 	</div></aside>

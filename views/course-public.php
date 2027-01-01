@@ -10,6 +10,9 @@ $here  = lit_url( 'courses/' . $c->slug );
 $open  = 'self' === lit_join_rule();
 $first = lit_missing_prereq( $c, $uid );
 $mins  = lit_course_minutes( $c->id );
+$word  = lit_part_word( $c->id, $e );
+$wp    = lit_weekly_path( $c->id );
+$slot  = $wp ? lit_path_slot( $wp, null, $c->id ) : null;
 // Until someone is on the course they see the week and lesson titles and nothing else about them.
 $inside = $e || ( $uid && lit_can_see( $c, $uid ) );
 ob_start();
@@ -40,7 +43,7 @@ $cta = ob_get_clean();
 		<?php if ( ! $inside ) : ?><p class="lockline"><?php echo lit_icon( 'lock' ); // phpcs:ignore ?> <?php echo $can && 'manual' !== lit_join_rule() ? 'Enroll to open these lessons.' : 'These lessons are open to enrolled students.'; ?></p><?php endif; ?>
 		<div class="panel">
 		<?php foreach ( $weeks as $n => $w ) : $in = array_filter( $items, function ( $i ) use ( $w ) { return (int) $i->week_id === (int) $w->id; } ); ?>
-			<details class="wk"<?php echo $n ? '' : ' open'; ?>><summary><span><small>Week <?php echo (int) $n + 1; ?></small><?php echo 'Week ' . ( $n + 1 ) === $w->title ? '' : esc_html( $w->title ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
+			<details class="wk"<?php echo $n ? '' : ' open'; ?>><summary><span><small><?php echo esc_html( $word . ' ' . ( (int) $n + 1 ) ); ?></small><?php echo 'Week ' . ( $n + 1 ) === $w->title ? '' : esc_html( $w->title ); ?></span><?php echo lit_icon( 'down' ); // phpcs:ignore ?></summary>
 			<?php if ( $inside && $w->intro ) : ?><p class="intro"><?php echo esc_html( $w->intro ); ?></p><?php endif; ?>
 			<ul class="toc"><?php foreach ( $in as $i ) : ?><li><div><?php echo lit_icon( $i->type ); // phpcs:ignore ?><span><?php echo esc_html( $i->title ); ?><?php if ( $inside ) : ?><small><?php echo esc_html( lit_type_name( $i->type ) . ( $i->minutes ? ', ' . $i->minutes . ' min' : '' ) ); ?></small><?php endif; ?></span><?php echo $inside ? '' : lit_icon( 'lock' ); // phpcs:ignore ?></div></li><?php endforeach; ?></ul></details>
 		<?php endforeach; ?>
@@ -49,12 +52,13 @@ $cta = ob_get_clean();
 	<aside class="cside"><div class="panel pad">
 		<h2>At a glance</h2>
 		<dl class="rows">
+			<?php if ( $slot ) : ?><div><dt>When</dt><dd><?php echo esc_html( lit_slot_line( $slot ) ); ?></dd></div><?php else : ?>
 			<div><dt>Starts</dt><dd><?php echo esc_html( 'rolling' === $c->schedule ? 'When you are added' : lit_date( $c->starts_at ) ); ?></dd></div>
-			<?php if ( 'cohort' === $c->schedule ) : ?><div><dt>Closes</dt><dd><?php echo esc_html( lit_close_date( lit_course_end( $c ) ) ); ?></dd></div><?php endif; ?>
-			<div><dt>Length</dt><dd><?php echo esc_html( lit_plural( count( $weeks ), 'week' ) ); ?></dd></div>
+			<?php if ( 'cohort' === $c->schedule ) : ?><div><dt>Closes</dt><dd><?php echo esc_html( lit_close_date( lit_course_end( $c ) ) ); ?></dd></div><?php endif; endif; ?>
+			<div><dt>Lessons</dt><dd><?php echo count( array_filter( $items, function ( $i ) { return 'lesson' === $i->type; } ) ); ?></dd></div>
 			<?php if ( $c->prereq && $first ) : ?><div><dt>Before this</dt><dd><?php echo esc_html( $first->title ); ?></dd></div><?php endif; ?>
 			<?php $in = lit_paths_with( $c->id, true ); if ( $in ) : ?><div><dt>Part of</dt><dd><?php foreach ( $in as $k => $p ) : echo $k ? '<br>' : ''; ?><a href="<?php echo esc_url( lit_url( 'paths/' . $p->slug ) ); ?>"><?php echo esc_html( $p->title ); ?></a><?php endforeach; ?></dd></div><?php endif; ?>
-			<?php if ( $mins ) : ?><div><dt>Study time</dt><dd>About <?php echo esc_html( $mins < 90 ? $mins . ' minutes' : lit_plural( (int) round( $mins / 60 ), 'hour' ) ); ?></dd></div><?php endif; ?>
+			<?php if ( $mins ) : ?><div><dt>Study time</dt><dd>About <?php echo esc_html( lit_span( $mins ) ); ?></dd></div><?php endif; ?>
 		</dl>
 	</div></aside>
 </div>

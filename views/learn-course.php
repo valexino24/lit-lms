@@ -31,6 +31,7 @@ foreach ( lit_weeks( $c->id ) as $n => $w ) {
 		<dl class="rows">
 			<?php if ( ! $preview ) : ?><div><dt>Done</dt><dd><?php echo esc_html( $r['done'] . ' of ' . $r['total'] ); ?></dd></div><?php endif; ?>
 			<?php if ( null !== $r['average'] ) : ?><div><dt>Average score</dt><dd><?php echo esc_html( lit_score( $r['average'] ) ); ?></dd></div><?php endif; ?>
+			<?php $slot = $onpath ? lit_path_slot( $onpath[0], $onpath[1], $c->id ) : null; if ( $slot ) : ?><div><dt>This course</dt><dd><?php echo esc_html( lit_slot_line( $slot ) ); ?></dd></div><?php endif; ?>
 			<?php if ( $end ) : ?><div><dt><?php echo 'ended' === $state ? 'Closed' : 'Work closes'; ?></dt><dd><?php echo esc_html( lit_close_date( $end ) ); ?><?php echo $e && $e->extended_until && (int) $e->extended_until === $end ? '<br><small>You have extra time</small>' : ''; ?></dd></div><?php endif; ?>
 		</dl>
 	</div></div></aside>

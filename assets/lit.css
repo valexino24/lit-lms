@@ -436,6 +436,8 @@ aside .rich-box{min-height:7rem}
 .steps li{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem}
 .steps li+li{border-top:1px solid var(--line)}
 .steps .no{display:grid;place-items:center;flex:none;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--tint2);color:var(--main-d);font-weight:650}
+.steps .wkline{display:block;color:var(--main);font-weight:600}
+.steps .is-shut .wkline{color:var(--soft)}
 .steps .is-now .no{background:var(--main);color:#fff}
 .steps .is-done .no{background:#E0F0E7;color:var(--ok)}
 .steps .is-shut{color:var(--soft)}

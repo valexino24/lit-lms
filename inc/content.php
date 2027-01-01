@@ -124,6 +124,12 @@ function lit_save_item( $d, $id = 0, $week_id = 0 ) {
 		if ( is_wp_error( $q ) ) { return $q; }
 		$row['questions'] = wp_json_encode( $q );
 	}
+	// The notes tell students which part to watch. Keep that sentence true when the times move.
+	if ( isset( $row['video'] ) || isset( $row['body'] ) ) {
+		$was  = isset( $row['body'] ) ? $row['body'] : ( $old ? $old->body : '' );
+		$line = lit_watch_line( $was, isset( $row['video'] ) ? $row['video'] : ( $old ? $old->video : '' ) );
+		if ( $line !== $was ) { $row['body'] = $line; }
+	}
 	if ( $id ) {
 		if ( $row ) { lit_keep( 'items', $old, $row ); lit_update( 'items', $row, $id ); }
 		return $id;
@@ -134,6 +140,14 @@ function lit_save_item( $d, $id = 0, $week_id = 0 ) {
 	$row['course_id'] = $week->course_id;
 	$row['position']  = 1 + (int) lit_val( 'SELECT COALESCE(MAX(position),0) FROM {items} WHERE week_id = %d', $week->id );
 	return lit_insert( 'items', $row );
+}
+
+/** Put the real times into "Watch the video from 1:22 to 3:57". Notes written any other way are left alone. */
+function lit_watch_line( $body, $video ) {
+	if ( ! $video ) { return $body; }
+	list( $from, $to ) = lit_clip( $video );
+	$t = '(?:\d+:)?\d{1,2}:\d{2}';
+	return preg_replace_callback( '/(Watch the video from )(?:the start|' . $t . ')( to )(?:the end|' . $t . ')/', function ( $m ) use ( $from, $to ) { return $m[1] . ( $from ? lit_clock( $from ) : 'the start' ) . $m[2] . ( $to ? lit_clock( $to ) : 'the end' ); }, (string) $body, 1 );
 }
 
 /** Move a week within its course, or an item within its week. $by is -1 or 1. */

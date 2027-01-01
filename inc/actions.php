@@ -183,7 +183,8 @@ function lit_after_course( $c, $e ) {
 	$x = lit_path_of( $e );
 	if ( ! $x ) { return lit_url( 'learn/' . $c->slug ); }
 	$n = lit_path_next( $x[0], $c->id );
-	if ( $n && ! lit_path_wait( $x[0], $n->id, $e->user_id ) ) { foreach ( lit_items( $n->id ) as $i ) { return lit_url( 'learn/' . $n->slug . '/' . $i->id ); } }
+	$t = $n ? lit_path_slot( $x[0], $x[1], $n->id ) : null;
+	if ( $n && ! lit_path_wait( $x[0], $n->id, $e->user_id ) && ( ! $t || time() >= $t->opens ) ) { foreach ( lit_items( $n->id ) as $i ) { return lit_url( 'learn/' . $n->slug . '/' . $i->id ); } }
 	return lit_url( 'paths/' . $x[0]->slug );
 }
 

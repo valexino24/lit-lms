@@ -231,6 +231,21 @@ function lit_thumb( $c, $minutes = 0, $sizes = '(max-width:47.99rem) 94vw, 24rem
 	return '<div class="thumb16">' . lit_pic( $src, $sizes, $first, 1000 ) . $badge . '</div>';
 }
 
+/** A length of study in words, to the nearest five minutes once it passes an hour. */
+function lit_span( $mins ) {
+	$mins = (int) $mins;
+	if ( $mins < 60 ) { return lit_plural( $mins, 'minute' ); }
+	$mins = (int) ( 5 * round( $mins / 5 ) );
+	return lit_plural( intdiv( $mins, 60 ), 'hour' ) . ( $mins % 60 ? ' ' . lit_plural( $mins % 60, 'minute' ) : '' );
+}
+
+/** How many lessons a course has, and how long it takes. */
+function lit_size( $course_id ) {
+	$n = (int) lit_val( "SELECT COUNT(*) FROM {items} WHERE course_id = %d AND type = 'lesson'", $course_id );
+	$m = lit_course_minutes( $course_id );
+	return lit_plural( $n, 'lesson' ) . ( $m ? ', about ' . lit_span( $m ) : '' );
+}
+
 function lit_course_minutes( $id ) { return (int) lit_val( 'SELECT COALESCE(SUM(minutes),0) FROM {items} WHERE course_id = %d', $id ); }
 
 /** Someone's picture. Instructors without one get an illustrated person, students the first letter of their name. */

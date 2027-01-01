@@ -117,17 +117,24 @@ function lit_reminders() {
 			$due  = array();
 			foreach ( $weeks as $n => $w ) {
 				$st = lit_week_state( $c, $w, $n + 1, $e );
-				if ( $n && $st->open && ( ! $e->path_id || 'spread' === lit_path( $e->path_id )->pace ) && $st->opens && time() - $st->opens < DAY_IN_SECONDS && time() >= $st->opens ) {
+				$new = $st->open && $st->opens && time() >= $st->opens && time() - $st->opens < DAY_IN_SECONDS;
+				if ( $st->due ) {
+					$slot = lit_path_slot( lit_path( $e->path_id ), lit_path_of( $e )[1], $c->id );
+					if ( $new && ! $n && $slot->no > 1 ) { lit_notify( $e->user_id, 'week', 'Week ' . $slot->no . ' is open: ' . $c->title, 'This week is ' . $c->title . '. Try to finish it by ' . lit_date( $st->due - 60 ) . ', because the next one opens after that.', 'learn/' . $c->slug, 'pweek-' . $e->path_id . '-' . $c->id ); }
+				} elseif ( $n && $new && ( ! $e->path_id || 'spread' === lit_path( $e->path_id )->pace ) ) {
 					lit_notify( $e->user_id, 'week', 'Week ' . ( $n + 1 ) . ' is open: ' . $c->title, 'Week ' . ( $n + 1 ) . ( 'Week ' . ( $n + 1 ) === $w->title ? '' : ', ' . $w->title . ',' ) . ' has just opened.', 'learn/' . $c->slug, 'week-' . $w->id );
 				}
-				$left = $st->closes - time();
+				// On a week-by-week path the reminder comes before the end of the course's own week, and again before the path closes.
+				$by   = $st->due && time() < $st->due ? $st->due : $st->closes;
+				$left = $by - time();
 				if ( ! $st->submit || $left > 2 * DAY_IN_SECONDS ) { continue; }
 				$todo = null === $todo ? lit_report( $c->id, $e->user_id, $items ) : $todo;
-				foreach ( $items as $i ) { if ( (int) $i->week_id === (int) $w->id && in_array( $todo['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) && 'lesson' !== $i->type ) { $due[ $st->closes ][] = $i->title; } }
+				foreach ( $items as $i ) { if ( (int) $i->week_id === (int) $w->id && in_array( $todo['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) && 'lesson' !== $i->type ) { $due[ $by ][] = $i->title; } }
 			}
 			// One reminder for everything that closes at the same moment.
 			foreach ( $due as $closes => $open ) {
-				lit_notify( $e->user_id, 'due', 'Closing ' . lit_date( $closes - 60 ) . ': ' . $c->title, "Still to hand in:\n\n" . implode( "\n", array_slice( $open, 0, 10 ) ) . "\n\nWork closes " . lit_close_date( $closes ) . '.', 'learn/' . $c->slug, 'due-' . $c->id . '-' . $closes );
+				$soft = $e->path_id && $closes < lit_student_end( $c, $e );
+				lit_notify( $e->user_id, 'due', ( $soft ? 'Due ' : 'Closing ' ) . lit_date( $closes - 60 ) . ': ' . $c->title, "Still to hand in:\n\n" . implode( "\n", array_slice( $open, 0, 10 ) ) . "\n\n" . ( $soft ? 'This week ends ' : 'Work closes ' ) . lit_close_date( $closes ) . '.', 'learn/' . $c->slug, 'due-' . $c->id . '-' . $closes );
 			}
 		}
 	}

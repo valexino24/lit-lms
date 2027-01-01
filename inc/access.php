@@ -68,12 +68,13 @@ function lit_week_state( $course, $week, $no, $enrol ) {
 		list( $p, $m ) = $x;
 		$start = lit_path_start( $p, $m );
 		$end   = lit_student_end( $course, $enrol );
-		$opens = $start && 'spread' === $p->pace ? lit_path_share( $p, $m, $course->id, $no ) : $start;
+		$opens = $start && 'finish' !== $p->pace ? lit_path_share( $p, $m, $course->id, $no ) : $start;
+		$slot  = lit_path_slot( $p, $m, $course->id );
 		$ended = $end && time() >= $end;
 		$wait  = $ended ? null : lit_path_wait( $p, $course->id, $enrol->user_id );
 		$shut  = $ended && 'finished' === $p->after_end && ! $m->completed_at;
 		$open  = $opens && time() >= $opens && ! $wait && ! $shut;
-		return (object) array( 'open' => $open, 'opens' => $opens, 'closes' => $end, 'submit' => $open && ! $ended, 'ended' => $ended, 'shut' => $shut, 'held' => false, 'wait' => $wait );
+		return (object) array( 'open' => $open, 'opens' => $opens, 'closes' => $end, 'submit' => $open && ! $ended, 'ended' => $ended, 'shut' => $shut, 'held' => false, 'wait' => $wait, 'due' => $slot ? $slot->due : 0 );
 	}
 	$start  = lit_course_start( $course, $enrol );
 	$opens  = $start ? lit_add_days( $start, ( $no - 1 ) * (int) $course->week_days ) : 0;
@@ -103,6 +104,7 @@ function lit_week_state( $course, $week, $no, $enrol ) {
 		'shut'   => $shut,
 		'held'   => 'locked' === $week->lock_mode,
 		'wait'   => null,
+		'due'    => 0,
 	);
 }
 

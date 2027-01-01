@@ -78,8 +78,44 @@ function lit_path_state( $p, $m = null ) {
 
 function lit_can_join( $p ) { return 'published' === $p->status && $p->enrol_open && lit_path_courses( $p ) && ( 'rolling' === $p->schedule || 'ended' !== lit_path_state( $p ) ); }
 
+/** How many courses a path gives each week, or 0 when it does not run week by week. */
+function lit_path_pace( $p ) { return 'weekly' === $p->pace ? 1 : ( 'weekly2' === $p->pace ? 2 : 0 ); }
+
+/** The number of weeks a week-by-week path lasts. */
+function lit_path_weeks( $p ) { $n = lit_path_pace( $p ); return $n ? (int) ceil( count( lit_path_courses( $p ) ) / $n ) : 0; }
+
+/**
+ * Where a course falls on a week-by-week path: its week number, and the first and last moment of that week.
+ * The dates are 0 when they depend on a student who is not known. Null on any other kind of path.
+ */
+function lit_path_slot( $p, $m, $course_id ) {
+	$per = lit_path_pace( $p );
+	if ( ! $per ) { return null; }
+	foreach ( lit_path_courses( $p ) as $n => $c ) {
+		if ( (int) $c->id !== (int) $course_id ) { continue; }
+		$w = intdiv( $n, $per );
+		$s = lit_path_start( $p, $m );
+		return (object) array( 'no' => $w + 1, 'opens' => $s ? lit_add_days( $s, 7 * $w ) : 0, 'due' => $s ? lit_add_days( $s, 7 * $w + 7 ) : 0 );
+	}
+	return null;
+}
+
+/** That week in words, such as "Week 2: 6 Jan to 12 Jan". */
+function lit_slot_line( $slot ) { return 'Week ' . $slot->no . ( $slot->opens ? ': ' . lit_date( $slot->opens ) . ' to ' . lit_date( $slot->due - 60 ) : '' ); }
+
+/** The published week-by-week path a course is on, if any. */
+function lit_weekly_path( $course_id ) { foreach ( lit_paths_with( $course_id, true ) as $p ) { if ( lit_path_pace( $p ) ) { return $p; } } return null; }
+
+/** A course's own sections are weeks, except where the path already counts the weeks. There they are parts of one week. */
+function lit_part_word( $course_id, $enrol = null ) {
+	$x = lit_path_of( $enrol );
+	return ( $x ? lit_path_pace( $x[0] ) : lit_weekly_path( $course_id ) ) ? 'Part' : 'Week';
+}
+
 /** When a week opens if the time frame is shared out evenly over every week on the path. */
 function lit_path_share( $p, $m, $course_id, $no ) {
+	$slot   = lit_path_slot( $p, $m, $course_id );
+	if ( $slot ) { return $slot->opens; }
 	$start  = lit_path_start( $p, $m );
 	$end    = 'rolling' === $p->schedule ? lit_add_days( $start, max( 1, (int) $p->days ) ) : (int) $p->ends_at;
 	$before = 0;
@@ -143,7 +179,8 @@ function lit_path_progress( $p, $m ) {
 			foreach ( lit_weeks( $c->id ) as $n => $w ) { $open[ $w->id ] = lit_week_state( $c, $w, $n + 1, $e )->submit; }
 			foreach ( $items as $i ) { if ( $open[ $i->week_id ] && in_array( $r['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) ) { $next = $i; break; } }
 		}
-		$out['courses'][] = (object) array( 'c' => $c, 'e' => $e, 'r' => $r, 'done' => $done, 'wait' => $wait, 'next' => $next );
+		$slot = lit_path_slot( $p, $m, $c->id );
+		$out['courses'][] = (object) array( 'slot' => $slot, 'c' => $c, 'e' => $e, 'r' => $r, 'done' => $done, 'wait' => $wait, 'next' => $next );
 		$out['total']++;
 		$out['done']       += $done ? 1 : 0;
 		$out['items']      += $r['total'];
@@ -231,7 +268,8 @@ function lit_save_path( $d, $id = 0 ) {
 	if ( isset( $d['description'] ) ) { $row['description'] = lit_clean_html( $d['description'] ); }
 	if ( isset( $d['status'] ) ) { $row['status'] = lit_pick( $d['status'], array( 'draft', 'published' ), 'draft' ); }
 	if ( isset( $d['schedule'] ) ) { $row['schedule'] = lit_pick( $d['schedule'], array( 'cohort', 'rolling' ), 'cohort' ); }
-	if ( isset( $d['pace'] ) ) { $row['pace'] = lit_pick( $d['pace'], array( 'finish', 'spread' ), 'finish' ); }
+	if ( isset( $d['pace'] ) ) { $row['pace'] = lit_pick( $d['pace'], array( 'finish', 'spread', 'weekly', 'weekly2' ), 'finish' ); }
+	elseif ( ! $id && empty( $d['end_date'] ) && empty( $d['days'] ) ) { $row['pace'] = 'weekly'; }
 	if ( isset( $d['joining'] ) ) { $row['joining'] = lit_pick( $d['joining'], array( 'approve', 'ask', 'auto', 'everyone', 'manual' ), 'approve' ); }
 	if ( isset( $d['placing'] ) ) { $row['placing'] = lit_pick( $d['placing'], array( 'even', 'choose' ), 'even' ); }
 	if ( isset( $d['instructor_ids'] ) ) {
@@ -257,12 +295,20 @@ function lit_save_path( $d, $id = 0 ) {
 		foreach ( (array) $d['course_ids'] as $c ) { $c = (int) $c; if ( ! $c || in_array( $c, $ids, true ) ) { continue; } if ( ! lit_row( 'courses', $c ) ) { return new WP_Error( 'lit', 'There is no course with the id ' . $c . '.' ); } $ids[] = $c; }
 		$row['course_ids'] = implode( ',', array_slice( $ids, 0, 60 ) );
 	}
-	$now = (object) ( $row + ( $old ? (array) $old : array( 'status' => 'draft', 'schedule' => 'cohort', 'starts_at' => 0, 'ends_at' => 0, 'course_ids' => '', 'id' => 0 ) ) );
+	$base = $old ? (array) $old : array( 'status' => 'draft', 'pace' => 'finish', 'schedule' => 'cohort', 'starts_at' => 0, 'ends_at' => 0, 'course_ids' => '', 'id' => 0 );
+	$now  = (object) ( $row + $base );
+	// Week by week, the number of courses decides how long the path lasts, so the last day is never typed in.
+	$weeks = max( 1, lit_path_weeks( $now ) );
+	if ( lit_path_pace( $now ) && array_intersect_key( $row, array_flip( array( 'pace', 'schedule', 'course_ids', 'starts_at', 'ends_at', 'days' ) ) ) ) {
+		$row['days']    = 7 * $weeks;
+		$row['ends_at'] = $now->starts_at ? lit_add_days( (int) $now->starts_at, 7 * $weeks ) : 0;
+		$now = (object) ( $row + $base );
+	}
 	if ( 'cohort' === $now->schedule && $now->starts_at && $now->ends_at && $now->ends_at <= $now->starts_at ) { return new WP_Error( 'lit', 'The path has to end after it starts. Check the two dates.' ); }
 	if ( 'published' === $now->status ) {
 		$list = lit_path_courses( $now );
 		if ( ! $list ) { return new WP_Error( 'lit', 'Add at least one course before you publish this path.' ); }
-		if ( 'cohort' === $now->schedule && ( ! $now->starts_at || ! $now->ends_at ) ) { return new WP_Error( 'lit', 'Choose a start date and an end date before you publish this path.' ); }
+		if ( 'cohort' === $now->schedule && ( ! $now->starts_at || ! $now->ends_at ) ) { return new WP_Error( 'lit', lit_path_pace( $now ) ? 'Choose a start date before you publish this path.' : 'Choose a start date and an end date before you publish this path.' ); }
 		foreach ( $list as $c ) { if ( 'published' !== $c->status ) { return new WP_Error( 'lit', $c->title . ' is still a draft. Publish that course first.' ); } }
 	}
 	if ( $id ) {

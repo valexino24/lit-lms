@@ -19,7 +19,7 @@ $can = ! $preview && $st->submit;
 <div class="stage">
 	<?php echo lit_video( $i->video, $i->title ); // phpcs:ignore ?>
 	<div class="item">
-	<?php echo lit_goback( $back, false ); // phpcs:ignore ?><p class="meta"><?php echo esc_html( $c->title ); ?><span>Week <?php echo (int) $no; ?></span></p>
+	<?php echo lit_goback( $back, false ); // phpcs:ignore ?><p class="meta"><?php echo esc_html( $c->title ); ?><?php if ( lit_week_count( $c->id ) > 1 || 'Week' === lit_part_word( $c->id, $e ) ) : ?><span><?php echo esc_html( lit_part_word( $c->id, $e ) . ' ' . (int) $no ); ?></span><?php endif; ?></p>
 	<h1><?php echo esc_html( $i->title ); ?></h1>
 	<?php if ( ! $preview && $e && $e->group_id ) { echo lit_assigned( (int) lit_val( 'SELECT instructor_id FROM {groups} WHERE id = %d', $e->group_id ) ); } // phpcs:ignore ?>
 	<p class="meta"><?php echo esc_html( lit_type_name( $i->type ) ); ?><?php echo $i->minutes ? '<span>' . esc_html( lit_plural( $i->minutes, 'minute' ) ) . '</span>' : ''; ?></p>

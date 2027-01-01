@@ -20,7 +20,7 @@ $free = $team ? array_filter( $who, function ( $m ) { return ! $m->instructor_id
 	<div>
 		<section class="bweek" id="courses"><header><div><h2>Courses, in order</h2></div></header>
 			<ul class="items"><?php foreach ( $list as $n => $c ) : ?>
-				<li class="edit"><a href="<?php echo esc_url( lit_url( 'manage/course/' . $c->id ) ); ?>"><span class="dot"><?php echo (int) $n + 1; ?></span><span class="what"><b><?php echo esc_html( $c->title ); ?></b><small><?php echo esc_html( lit_plural( lit_week_count( $c->id ), 'week' ) . ( 'draft' === $c->status ? ', draft' : '' ) ); ?></small></span></a><div class="tools"><?php
+				<li class="edit"><a href="<?php echo esc_url( lit_url( 'manage/course/' . $c->id ) ); ?>"><span class="dot"><?php echo (int) $n + 1; ?></span><span class="what"><b><?php echo esc_html( $c->title ); ?></b><small><?php echo esc_html( ( lit_path_pace( $p ) ? lit_slot_line( lit_path_slot( $p, null, $c->id ) ) . '. ' : '' ) . lit_size( $c->id ) . ( 'draft' === $c->status ? ', draft' : '' ) ); ?></small></span></a><div class="tools"><?php
 					if ( $n ) { echo lit_button( 'path_course', array( 'path_id' => $p->id, 'course_id' => $c->id, 'do' => 'up' ), lit_icon( 'up' ) . '<span class="sr">Move up</span>', 'btn-icon' ); } // phpcs:ignore
 					if ( $n < count( $list ) - 1 ) { echo lit_button( 'path_course', array( 'path_id' => $p->id, 'course_id' => $c->id, 'do' => 'down' ), lit_icon( 'down' ) . '<span class="sr">Move down</span>', 'btn-icon' ); } // phpcs:ignore
 					if ( $admin ) echo lit_button( 'path_course', array( 'path_id' => $p->id, 'course_id' => $c->id, 'do' => 'remove' ), 'Remove', 'btn-link danger', $who ? 'Students on this path will no longer need this course. Any work they have done on it is kept.' : '' ); // phpcs:ignore

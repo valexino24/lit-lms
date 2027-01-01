@@ -56,7 +56,7 @@
 
 	// Load the YouTube player only when someone presses play. This saves data on phones.
 	// YouTube treats start and end as hints, so for part of a video this page listens to the
-	// player's clock itself: it closes the player at the end and goes back if someone rewinds past the start.
+	// player's clock itself, and waits a moment past the end so the last word is not clipped: it closes the player at the end and goes back if someone rewinds past the start.
 	var yt = 'https://www.youtube-nocookie.com';
 	$$('.video').forEach(function (v) {
 		var from = +v.dataset.start, to = +v.dataset.end, cover = v.innerHTML;
@@ -101,7 +101,7 @@
 				if (typeof d.info.playerState === 'number') { state = d.info.playerState; }
 				if (typeof d.info.currentTime === 'number') { now = d.info.currentTime; }
 				if (now >= from - 1) { begun = begun || state === 1; }
-				if ((to && begun && now >= to) || (begun && state === 0)) { finish(); return; }
+				if ((to && begun && now >= to + 0.4) || (begun && state === 0)) { finish(); return; }
 				// Rewound past the start, or YouTube began at the wrong place. The limit stops it fighting an advert.
 				if (from && state === 1 && now < from - 1.5 && Date.now() - moved > 2000 && (begun || tries < 5)) {
 					moved = Date.now();
@@ -109,7 +109,7 @@
 					tell({ event: 'command', func: 'seekTo', args: [from, true] });
 				}
 			};
-			f.src = yt + '/embed/' + v.dataset.yt + '?autoplay=1&rel=0&playsinline=1' + (from || to ? '&enablejsapi=1&origin=' + encodeURIComponent(location.origin) : '') + (from ? '&start=' + from : '') + (to ? '&end=' + to : '');
+			f.src = yt + '/embed/' + v.dataset.yt + '?autoplay=1&rel=0&playsinline=1' + (from || to ? '&enablejsapi=1&origin=' + encodeURIComponent(location.origin) : '') + (from ? '&start=' + from : '') + (to ? '&end=' + (to + 2) : '');
 			f.title = v.dataset.title;
 			f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
 			f.allowFullscreen = true;
@@ -388,8 +388,13 @@
 	$$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 
 	// Show the start date only when it applies.
+	$$('[data-pace]:not([data-if])').forEach(function (d) {
+		var w = d.closest('form').querySelector('[name=pace]'), set = function () { d.hidden = (d.dataset.pace === 'own') === /^weekly/.test(w.value); };
+		w.addEventListener('change', set);
+		set();
+	});
 	$$('[data-if]').forEach(function (d) {
-		var f = d.closest('form'), set = function () { var c = f.querySelector('[name=schedule]:checked'); d.hidden = !c || c.value !== d.dataset.if; };
+		var f = d.closest('form'), set = function () { var c = f.querySelector('[name=schedule]:checked'); var w = f.querySelector('[name=pace]'); d.hidden = !c || c.value !== d.dataset.if || (w && d.dataset.pace === 'own' && /^weekly/.test(w.value)); };
 		f.addEventListener('change', set); set();
 	});
 
