@@ -913,3 +913,15 @@ input::placeholder,textarea::placeholder{color:#8a8185;opacity:1}
 @keyframes loadout{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.loading i{animation-duration:2.4s}}
 @media print{.loading{display:none!important}}
+
+/* The score, on the way to the next lesson */
+.passed{display:none!important}
+.won .loading .wait{display:none}
+.won .loading .passed{display:grid!important;justify-items:center;gap:.4rem;padding:1.5rem;text-align:center}
+.passed p{margin:0;color:var(--soft)}
+.passed .tick-big{display:grid;place-items:center;width:4.5rem;height:4.5rem;margin-bottom:.6rem;border-radius:50%;background:#E0F0E7;color:var(--ok)}
+.passed .tick-big .ic{width:2.25rem;height:2.25rem}
+.passed .score{font-size:1.9rem;font-weight:700;line-height:1.2;color:var(--ink)}
+.passed .count{display:flex;align-items:center;gap:.6rem;margin:1.1rem 0 .9rem;color:var(--ink);font-weight:600}
+.passed .count em{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--tint2);color:var(--main);font-style:normal;font-size:1.2rem;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.won .tick-big{animation:popin .35s ease-out}@keyframes popin{from{transform:scale(.6);opacity:0}}}

@@ -57,7 +57,7 @@ ob_start();
 <?php if ( $user->ID ) : ?><script src="<?php echo esc_url( LIT_URL . 'assets/arrive.js?v=' . LIT_VERSION ); ?>" data-cfasync="false"></script>
 <?php endif; ?></head>
 <body class="<?php echo esc_attr( $class . ( $side ? ' has-side' : '' ) ); ?>">
-<?php if ( $user->ID ) : ?><div class="loading" role="status"><div><i aria-hidden="true"></i><b>Loading next lesson</b></div></div><?php endif; ?>
+<?php if ( $user->ID ) : ?><div class="loading" role="status"><?php echo lit_passed( $user->ID ); // phpcs:ignore ?><div class="wait"><i aria-hidden="true"></i><b>Loading next lesson</b></div></div><?php endif; ?>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar-in">
 	<a class="brand" href="<?php echo esc_url( $menu && 'land' !== $class ? lit_landing_for() : lit_home_url() ); ?>">

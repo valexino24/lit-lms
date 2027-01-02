@@ -206,13 +206,21 @@ function lit_do_lesson_done() {
 		$paper = lit_paper( $i, lit_check_seed( $i->id, $uid ) );
 		$given = lit_read_answers( $paper, lit_in( 'a', array() ) );
 		$marks = lit_mark( $paper, $given );
-		if ( in_array( 0, $marks, true ) ) { $GLOBALS['lit_check'] = array( 'given' => $given, 'marks' => $marks ); return; }
+		$try   = (array) get_user_meta( $uid, 'lit_try', true );
+		$tries = 1 + ( (int) ( $try['item'] ?? 0 ) === (int) $i->id ? (int) $try['n'] : 0 );
+		if ( in_array( 0, $marks, true ) ) { update_user_meta( $uid, 'lit_try', array( 'item' => (int) $i->id, 'n' => $tries ) ); $GLOBALS['lit_check'] = array( 'given' => $given, 'marks' => $marks ); return; }
 	}
 	if ( ! lit_val( 'SELECT id FROM {progress} WHERE user_id = %d AND item_id = %d', $uid, $i->id ) ) {
 		lit_insert( 'progress', array( 'user_id' => $uid, 'course_id' => $c->id, 'item_id' => $i->id, 'done_at' => time() ) );
 	}
 	lit_recount( $c->id, $uid );
 	$go = (int) lit_in( 'then' );
+	if ( lit_questions( $i ) ) {
+		// Shown once, on the way into the next page.
+		$to = $go ? lit_row( 'items', $go ) : null;
+		delete_user_meta( $uid, 'lit_try' );
+		update_user_meta( $uid, 'lit_passed', array( 'n' => count( $marks ), 'tries' => $tries, 'to' => $to ? $to->type : '', 'at' => time() ) );
+	}
 	lit_go( $go ? lit_url( 'learn/' . $c->slug . '/' . $go ) : lit_after_course( $c, $e ) );
 }
 

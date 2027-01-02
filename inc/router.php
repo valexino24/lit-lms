@@ -316,6 +316,18 @@ function lit_loading_word( $next ) {
 	return 'Loading ' . $w[ $next->type ];
 }
 
+/** The result of the lesson check someone has just passed, once. Empty for everyone else. */
+function lit_passed( $user_id ) {
+	$r = $user_id ? get_user_meta( $user_id, 'lit_passed', true ) : '';
+	if ( ! is_array( $r ) ) { return ''; }
+	delete_user_meta( $user_id, 'lit_passed' );
+	if ( time() - $r['at'] > 60 ) { return ''; }
+	$n    = (int) $r['n'];
+	$say  = $r['tries'] < 2 ? ( 1 === $n ? 'You got it right first time.' : 'You got everything right first time.' ) : 'You got there on try ' . (int) $r['tries'] . '. Well done for going back to it.';
+	$next = array( 'lesson' => 'Next lesson', 'quiz' => 'The quiz opens', 'assignment' => 'The assignment opens', 'exam' => 'The assessment opens' )[ $r['to'] ] ?? 'Moving on';
+	return '<div class="passed"><span class="tick-big" aria-hidden="true">' . lit_icon( 'check' ) . '</span><p class="score">' . $n . ' of ' . $n . ' correct</p><p>' . esc_html( $say ) . '</p><p class="count" aria-hidden="true">' . esc_html( $next ) . ' in <em>3</em></p><button type="button" class="btn">Go now</button></div>';
+}
+
 /** The arrow on every way back. */
 function lit_arrow() { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/></svg>'; }
 

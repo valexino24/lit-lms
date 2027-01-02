@@ -13,7 +13,13 @@
 		if (t && s.say) { t.textContent = s.say; }
 		top();
 		var done = function () { top(); requestAnimationFrame(function () { top(); h.classList.remove('arriving'); }); setTimeout(function () { try { history.scrollRestoration = 'auto'; } catch (e) { /* Old browser. */ } }, 500); };
-		setTimeout(done, Math.max(0, 1100 - (Date.now() - began)));
+		// Passed the lesson questions: show the score and count down. The button skips it.
+		var won = document.querySelector('.passed');
+		if (!won) { setTimeout(done, Math.max(0, 1100 - (Date.now() - began))); return; }
+		h.classList.add('won');
+		var left = 3, num = won.querySelector('em'), tick = setInterval(function () { left -= 1; if (left > 0) { num.textContent = left; } else { over(); } }, 1000);
+		var over = function () { clearInterval(tick); done(); h.classList.remove('won'); };
+		won.querySelector('button').addEventListener('click', over, { once: true });
 	});
 	window.addEventListener('load', top, { once: true });
 })();
