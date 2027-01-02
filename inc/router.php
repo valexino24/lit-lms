@@ -309,8 +309,11 @@ function lit_video( $url, $title ) {
 /** The list of people waiting for a yes or no, kept apart so it cannot disturb the page it is on. */
 function lit_pending( $only = '', $user = 0 ) { require LIT_DIR . 'views/part-pending.php'; }
 
+/** The arrow on every way back. */
+function lit_arrow() { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/></svg>'; }
+
 function lit_goback( $url, $history = true ) {
-	return '<p class="goback"><a href="' . esc_url( $url ) . '"' . ( $history ? ' data-back' : '' ) . '><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/></svg>Go back</a></p>';
+	return '<p class="goback"><a href="' . esc_url( $url ) . '"' . ( $history ? ' data-back' : '' ) . '>' . lit_arrow() . 'Go back</a></p>';
 }
 
 function lit_button( $action, $fields, $label, $class = 'btn-quiet', $confirm = '' ) {

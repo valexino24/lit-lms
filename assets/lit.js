@@ -76,7 +76,7 @@
 					on = document.createElement('button');
 					on.type = 'button';
 					on.className = 'btn';
-					on.textContent = check ? 'Answer the questions to move on' : go.textContent === 'Next' ? 'Go to the next lesson' : go.textContent;
+					on.textContent = check ? 'Answer the questions to move on' : go.textContent;
 					on.onclick = function () { if (check) { reveal(check); } else { go.click(); } };
 					end.append(on);
 				}
@@ -151,7 +151,14 @@
 			var g = gapsIn(check);
 			if (!g.length) { return; }
 			e.preventDefault();
-			ask({ title: g.length === 1 ? 'One question is still empty' : g.length + ' questions are still empty', text: 'Answer every question, then check them together.', ok: 'Show me', to: g[0] }).then(function () { reveal(g[0]); });
+			var all = $$('fieldset', check), nos = g.map(function (f) { return all.indexOf(f) + 1; }), many = g.length > 1;
+			var list = many ? nos.slice(0, -1).join(', ') + ' and ' + nos[nos.length - 1] : nos[0];
+			ask({
+				title: many ? 'You have ' + g.length + ' questions left to answer' : 'You have 1 question left to answer',
+				text: 'This lesson has ' + all.length + (all.length === 1 ? ' question' : ' questions') + ' under “Test your knowledge”. ' + (g.length === all.length ? (many ? 'You have not answered any of them yet.' : 'You have not answered it yet.') : 'You have not answered ' + (many ? 'questions ' : 'question ') + list + ' yet.') + ' Answer ' + (many ? 'them' : 'it') + ' to move on.',
+				ok: 'Take me to question ' + nos[0],
+				to: g[0]
+			}).then(function () { reveal(g[0]); });
 		});
 	}
 

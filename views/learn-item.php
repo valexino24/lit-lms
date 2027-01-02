@@ -17,9 +17,10 @@ $can = ! $preview && $st->submit;
 ?>
 <div class="play-grid">
 <div class="stage">
+	<div class="stage-back"><?php echo lit_goback( $back, false ); // phpcs:ignore ?></div>
 	<?php echo lit_video( $i->video, $i->title ); // phpcs:ignore ?>
 	<div class="item">
-	<?php echo lit_goback( $back, false ); // phpcs:ignore ?><p class="meta"><?php echo esc_html( $c->title ); ?><?php if ( lit_week_count( $c->id ) > 1 || 'Week' === lit_part_word( $c->id, $e ) ) : ?><span><?php echo esc_html( lit_part_word( $c->id, $e ) . ' ' . (int) $no ); ?></span><?php endif; ?></p>
+	<p class="meta"><?php echo esc_html( $c->title ); ?><?php if ( lit_week_count( $c->id ) > 1 || 'Week' === lit_part_word( $c->id, $e ) ) : ?><span><?php echo esc_html( lit_part_word( $c->id, $e ) . ' ' . (int) $no ); ?></span><?php endif; ?></p>
 	<h1><?php echo esc_html( $i->title ); ?></h1>
 	<?php if ( ! $preview && $e && $e->group_id ) { echo lit_assigned( (int) lit_val( 'SELECT instructor_id FROM {groups} WHERE id = %d', $e->group_id ) ); } // phpcs:ignore ?>
 	<p class="meta"><?php echo esc_html( lit_type_name( $i->type ) ); ?><?php echo $i->minutes ? '<span>' . esc_html( lit_plural( $i->minutes, 'minute' ) ) . '</span>' : ''; ?></p>
@@ -33,8 +34,9 @@ $can = ! $preview && $st->submit;
 		$given = $chk['given'] ?? array();
 		if ( $paper && ( $preview || ( $can && 'done' !== $is ) ) ) : ?>
 		<form method="post" class="quiz check" id="check"><?php if ( ! $preview ) { echo lit_nonce( 'lesson_done' ); } // phpcs:ignore ?><input type="hidden" name="item_id" value="<?php echo (int) $i->id; ?>"><input type="hidden" name="then" value="<?php echo $next ? (int) $next->id : 0; ?>">
-			<h2>Check what you learned</h2>
-			<?php if ( $chk ) : $bad = count( array_keys( $chk['marks'], 0, true ) ); ?><p class="flash flash-bad" role="alert" data-problem="Not quite yet" data-to=".miss"><?php echo esc_html( lit_plural( $bad, 'answer is', 'answers are' ) ); ?> not right yet. Look at the lesson again, then try <?php echo 1 === $bad ? 'that question' : 'those questions'; ?> once more.</p><?php endif; ?>
+			<h2>Test your knowledge</h2>
+			<p class="lead"><?php echo esc_html( lit_plural( count( $paper ), 'quick question' ) . ' from this lesson. Get ' . ( 1 === count( $paper ) ? 'it' : 'them all' ) . ' right to move on.' ); ?></p>
+			<?php if ( $chk ) : $miss = array_map( function ( $n ) { return $n + 1; }, array_keys( $chk['marks'], 0, true ) ); $bad = count( $miss ); $tail = array_pop( $miss ); ?><p class="flash flash-bad" role="alert" data-problem="<?php echo esc_attr( 1 === $bad ? 'One answer is not right yet' : $bad . ' answers are not right yet' ); ?>" data-to=".miss">Have another look at <?php echo esc_html( ( 1 === $bad ? 'question ' : 'questions ' ) . ( $miss ? implode( ', ', $miss ) . ' and ' : '' ) . $tail ); ?>. The answer is in the video or the notes above, and you can try as many times as you need.</p><?php endif; ?>
 			<?php foreach ( $paper as $n => $q ) : ?><fieldset<?php echo $chk && 0 === $chk['marks'][ $n ] ? ' class="miss"' : ''; ?>><legend><span><?php echo (int) $n + 1; ?></span> <?php echo nl2br( esc_html( $q['q'] ) ); ?></legend><?php require LIT_DIR . 'views/part-inputs.php'; ?></fieldset><?php endforeach; ?>
 		</form>
 		<?php elseif ( $can && 'done' !== $is ) : ?>
