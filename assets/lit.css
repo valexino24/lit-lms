@@ -905,7 +905,7 @@ input::placeholder,textarea::placeholder{color:#8a8185;opacity:1}
 /* Loading screen between lessons. It lifts by itself after a few seconds if scripts fail. */
 .loading{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#fff;color:var(--ink)}
 .loading.on,.arriving .loading{display:grid}
-.arriving .loading{animation:loadout 0s 8s forwards}
+.arriving .loading{animation:loadout 0s 12s forwards}
 .loading>div{display:grid;justify-items:center;gap:1.1rem;padding:1.5rem;text-align:center}
 .loading b{font-size:1.125rem;font-weight:600}
 .loading i{width:2.75rem;height:2.75rem;border:4px solid var(--tint2);border-top-color:var(--main);border-radius:50%;animation:spin .8s linear infinite}
@@ -925,3 +925,10 @@ input::placeholder,textarea::placeholder{color:#8a8185;opacity:1}
 .passed .count{display:flex;align-items:center;gap:.6rem;margin:1.1rem 0 .9rem;color:var(--ink);font-weight:600}
 .passed .count em{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--tint2);color:var(--main);font-style:normal;font-size:1.2rem;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){.won .tick-big{animation:popin .35s ease-out}@keyframes popin{from{transform:scale(.6);opacity:0}}}
+
+/* Second chance at an exam */
+.chance{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem}
+.chance p{margin:0;flex:1 1 14rem}
+@media (max-width:47.99rem){.list li:has(>form .btn-line){flex-wrap:wrap;padding-bottom:.9rem}.list li>form:has(.btn-line){flex:1 0 100%;padding-inline:1rem}.list li>form .btn-line{width:100%}}
+.given{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;padding:0 1.25rem .75rem 4.3rem}
+.given form.inline{margin:0;padding:0}

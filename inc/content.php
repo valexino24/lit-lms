@@ -116,6 +116,7 @@ function lit_save_item( $d, $id = 0, $week_id = 0 ) {
 	if ( isset( $d['minutes'] ) ) { $row['minutes'] = min( 600, max( 0, (int) $d['minutes'] ) ); }
 	if ( isset( $d['pass_mark'] ) ) { $row['pass_mark'] = min( 100, max( 0, (int) $d['pass_mark'] ) ); }
 	if ( isset( $d['attempts'] ) ) { $row['attempts'] = min( 20, max( 1, (int) $d['attempts'] ) ); }
+	if ( 'exam' === $type ) { $row['attempts'] = 1; }
 	if ( isset( $d['time_limit'] ) ) { $row['time_limit'] = min( 300, max( 0, (int) $d['time_limit'] ) ); }
 	if ( isset( $d['draw'] ) ) { $row['draw'] = min( 200, max( 0, (int) $d['draw'] ) ); }
 	if ( isset( $d['shuffle'] ) ) { $row['shuffle'] = $d['shuffle'] ? 1 : 0; }

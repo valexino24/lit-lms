@@ -26,10 +26,11 @@ $tried = $i && $quiz ? (int) lit_val( 'SELECT COUNT(DISTINCT user_id) FROM {subm
 		<label>Minutes it takes<input type="number" inputmode="numeric" name="minutes" min="0" max="600" value="<?php echo (int) $v( 'minutes', 0 ); ?>"></label>
 		<?php if ( 'lesson' !== $type ) : ?><label>Pass mark (%)<input type="number" inputmode="numeric" name="pass_mark" min="0" max="100" value="<?php echo (int) $v( 'pass_mark', 60 ); ?>"></label><?php endif; ?>
 		<?php if ( $quiz ) : ?>
-		<label>Attempts allowed<input type="number" inputmode="numeric" name="attempts" min="1" max="20" value="<?php echo (int) $v( 'attempts', 'exam' === $type ? 1 : 2 ); ?>"></label>
+		<?php if ( 'exam' !== $type ) : ?><label>Attempts allowed<input type="number" inputmode="numeric" name="attempts" min="1" max="20" value="<?php echo (int) $v( 'attempts', 2 ); ?>"></label><?php endif; ?>
 		<label>Time limit (minutes)<input type="number" inputmode="numeric" name="time_limit" min="0" max="300" value="<?php echo (int) $v( 'time_limit', 'exam' === $type ? 30 : 0 ); ?>"><small>0 means no limit.</small></label>
 		<?php endif; ?>
 		</div>
+		<?php if ( 'exam' === $type ) : ?><p class="flag">Students take an exam once. If someone does not pass, you can give them a second chance from Student score.</p><?php endif; ?>
 		<?php if ( $quiz ) : ?>
 		<div class="shorts"><label>Questions each student gets<input type="number" inputmode="numeric" name="draw" min="0" max="200" value="<?php echo (int) $v( 'draw', 0 ); ?>"><small>0 means all of them. A smaller number picks at random from your list.</small></label></div>
 		<label class="tick"><input type="checkbox" name="shuffle" value="1"<?php checked( $v( 'shuffle', 1 ) ); ?>> Mix up the order of questions and answers for each student</label>

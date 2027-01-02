@@ -142,7 +142,7 @@ function lit_course_clear( $course_id, $user_id ) {
 		$r     = lit_report( $course_id, $user_id, $items );
 		foreach ( $items as $i ) {
 			$s = $r['status'][ $i->id ];
-			if ( in_array( $s, array( 'todo', 'started', 'returned' ), true ) || ( 'failed' === $s && 'assignment' !== $i->type && count( lit_attempts( $i->id, $user_id ) ) < $i->attempts ) ) { $ok = false; break; }
+			if ( lit_holds( $i, $s, $user_id ) ) { $ok = false; break; }
 		}
 	}
 	return $GLOBALS['lit_known']['clear'][ $k ] = (bool) $ok;
@@ -177,7 +177,7 @@ function lit_path_progress( $p, $m ) {
 		if ( $e && ! $done && ! $wait && ! $e->paused_at ) {
 			$open = array();
 			foreach ( lit_weeks( $c->id ) as $n => $w ) { $open[ $w->id ] = lit_week_state( $c, $w, $n + 1, $e )->submit; }
-			foreach ( $items as $i ) { if ( $open[ $i->week_id ] && in_array( $r['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) ) { $next = $i; break; } }
+			foreach ( $items as $i ) { if ( $open[ $i->week_id ] && ( in_array( $r['status'][ $i->id ], array( 'todo', 'started', 'returned' ), true ) || ( 'failed' === $r['status'][ $i->id ] && lit_has_chance( $i, $m->user_id ) ) ) ) { $next = $i; break; } }
 		}
 		$slot = lit_path_slot( $p, $m, $c->id );
 		$out['courses'][] = (object) array( 'slot' => $slot, 'c' => $c, 'e' => $e, 'r' => $r, 'done' => $done, 'wait' => $wait, 'next' => $next );

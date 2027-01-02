@@ -325,7 +325,7 @@ function lit_passed( $user_id ) {
 	$n    = (int) $r['n'];
 	$say  = $r['tries'] < 2 ? ( 1 === $n ? 'You got it right first time.' : 'You got everything right first time.' ) : 'You got there on try ' . (int) $r['tries'] . '. Well done for going back to it.';
 	$next = array( 'lesson' => 'Next lesson', 'quiz' => 'The quiz opens', 'assignment' => 'The assignment opens', 'exam' => 'The assessment opens' )[ $r['to'] ] ?? 'Moving on';
-	return '<div class="passed"><span class="tick-big" aria-hidden="true">' . lit_icon( 'check' ) . '</span><p class="score">' . $n . ' of ' . $n . ' correct</p><p>' . esc_html( $say ) . '</p><p class="count" aria-hidden="true">' . esc_html( $next ) . ' in <em>3</em></p><button type="button" class="btn">Go now</button></div>';
+	return '<div class="passed"><span class="tick-big" aria-hidden="true">' . lit_icon( 'check' ) . '</span><p class="score">' . $n . ' of ' . $n . ' correct</p><p>' . esc_html( $say ) . '</p><p class="count" aria-hidden="true">' . esc_html( $next ) . ' in <em>5</em></p></div>';
 }
 
 /** The arrow on every way back. */

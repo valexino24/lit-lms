@@ -233,7 +233,7 @@ function lit_do_start_quiz() {
 	$last = $subs ? end( $subs ) : null;
 	if ( $last && 'started' === $last->status ) { lit_back(); }
 	if ( $last && 'submitted' === $last->status ) { lit_back( 'Your last attempt is still being marked.', 'bad' ); }
-	if ( count( $subs ) >= $i->attempts ) { lit_back( 'You have used all your attempts.', 'bad' ); }
+	if ( count( $subs ) >= lit_allowed( $i, $uid ) ) { lit_back( 'exam' === $i->type ? 'This exam is taken once. An admin can give you a second chance.' : 'You have used all your attempts.', 'bad' ); }
 	$q = lit_paper( $i, wp_generate_password( 12, false ) );
 	if ( ! $q ) { lit_back( 'This quiz has no questions yet.', 'bad' ); }
 	lit_insert( 'submissions', array( 'course_id' => $c->id, 'item_id' => $i->id, 'user_id' => $uid, 'attempt' => count( $subs ) + 1, 'status' => 'started', 'answers' => wp_json_encode( array( 'questions' => $q, 'given' => array() ) ), 'content' => '', 'marks' => '', 'feedback' => '', 'started_at' => time() ) );
@@ -605,11 +605,26 @@ function lit_do_remove_enrolment() {
 	lit_go( lit_url( 'teach/students/' . $e->course_id ) );
 }
 
+/** A second chance at an exam someone did not pass, or taking back one they have not used. */
+function lit_do_chance() {
+	lit_need( 'lit_manage' );
+	$i = lit_row( 'items', (int) lit_in( 'item_id' ) );
+	$u = (int) lit_in( 'user_id' );
+	if ( ! $i || ! get_userdata( $u ) ) { lit_back(); }
+	if ( lit_in( 'undo' ) ) {
+		if ( lit_has_chance( $i, $u ) ) { $all = lit_chances( $u ); $all[ $i->id ]--; update_user_meta( $u, 'lit_chances', array_filter( $all ) ); }
+		lit_back( 'The second chance was taken back.' );
+	}
+	$r = lit_give_chance( $i, $u );
+	if ( is_wp_error( $r ) ) { lit_back( $r->get_error_message(), 'bad' ); }
+	lit_back( lit_name( $u ) . ' can take ' . $i->title . ' once more, until ' . lit_close_date( $r ) . '. We have let them know.' );
+}
+
 function lit_do_reset_item() {
 	lit_need( 'lit_manage' );
 	$i = lit_row( 'items', (int) lit_in( 'item_id' ) );
 	$u = (int) lit_in( 'user_id' );
-	if ( ! $i ) { lit_back(); }
+	if ( ! $i || 'exam' === $i->type ) { lit_back(); }
 	lit_delete_files( lit_rows( 'SELECT * FROM {submissions} WHERE item_id = %d AND user_id = %d', $i->id, $u ) );
 	lit_delete( 'submissions', array( 'item_id' => $i->id, 'user_id' => $u ) );
 	lit_back( lit_name( $u ) . ' can take ' . $i->title . ' again.' );

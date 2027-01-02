@@ -16,8 +16,7 @@ function lit_blocked_by( $course, $item, $user_id ) {
 	foreach ( $items as $i ) {
 		if ( (int) $i->id === (int) $item->id ) { return null; }
 		$s = $r['status'][ $i->id ];
-		if ( in_array( $s, array( 'todo', 'started', 'returned' ), true ) ) { return $i; }
-		if ( 'failed' === $s && 'assignment' !== $i->type && count( lit_attempts( $i->id, $user_id ) ) < $i->attempts ) { return $i; }
+		if ( lit_holds( $i, $s, $user_id ) ) { return $i; }
 	}
 	return null;
 }

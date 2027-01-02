@@ -24,7 +24,7 @@ if ( 'lesson' === $i->type ) {
 	if ( ! $preview && ( ! $form || ( $last && 'returned' !== $last->status ) ) ) { $go = $onto(); }
 	elseif ( $form ) { $go = '<button class="btn" form="work" data-go>Hand in assignment</button>'; }
 } elseif ( $running ) { $go = '<button class="btn" form="quiz" data-go>Hand in ' . esc_html( $word ) . '</button>'; }
-elseif ( ( $last && empty( $may ) ) || $preview ) { $go = $onto(); }
+elseif ( ( $last && ( empty( $may ) || 'exam' === $i->type ) ) || $preview ) { $go = $onto(); }
 if ( $preview && ! $go ) { $go = $onto(); }
 if ( ! $go && $can ) { $say = 'lesson' === $i->type ? '' : 'Finish this ' . strtolower( lit_type_name( $i->type ) ) . ' to go on.'; }
 $lessons = array_values( array_filter( $list, function ( $x ) { return 'lesson' === $x->type; } ) );

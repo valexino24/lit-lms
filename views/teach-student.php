@@ -20,7 +20,9 @@ $u = get_userdata( $e->user_id );
 			<span class="what"><b><?php echo esc_html( $i->title ); ?></b><small>Week <?php echo (int) $i->week_no; ?>, <?php echo esc_html( strtolower( lit_type_name( $i->type ) ) ); ?></small></span>
 			<?php echo lit_tag( $is, $r['score'][ $i->id ] ); // phpcs:ignore ?>
 		<?php echo $x ? '</a>' : '</div>'; ?>
-		<?php if ( $all && $x && 'done' !== $is ) { echo lit_button( 'reset_item', array( 'item_id' => $i->id, 'user_id' => $e->user_id ), 'Let them start again', 'btn-link', 'This deletes their attempts at ' . $i->title . ' so they can start again.' ); } // phpcs:ignore ?></li>
+		<?php if ( $all && lit_may_have_chance( $i, $e->user_id ) ) { echo lit_button( 'chance', array( 'item_id' => $i->id, 'user_id' => $e->user_id ), 'Give a second chance', 'btn btn-line', lit_name( $e->user_id ) . ' will be able to take ' . $i->title . ' one more time. Their first attempt is kept, and they will be told.' ); } // phpcs:ignore
+			elseif ( $all && lit_has_chance( $i, $e->user_id ) ) { echo '<div class="given"><span class="tag tag-waiting">Second chance given</span>' . lit_button( 'chance', array( 'item_id' => $i->id, 'user_id' => $e->user_id, 'undo' => 1 ), 'Take it back', 'btn-link' ) . '</div>'; } // phpcs:ignore
+			elseif ( $all && $x && 'done' !== $is && 'exam' !== $i->type ) { echo lit_button( 'reset_item', array( 'item_id' => $i->id, 'user_id' => $e->user_id ), 'Let them start again', 'btn-link', 'This deletes their attempts at ' . $i->title . ' so they can start again.' ); } // phpcs:ignore ?></li>
 	<?php endforeach; ?>
 	</ul>
 	<?php if ( $all ) : ?>

@@ -16,6 +16,8 @@ $texts = $quiz ? array_filter( $data['questions'], function ( $q ) { return 'tex
 	<p class="lede"><?php echo esc_html( $i->title . ', ' . $c->title ); ?>. Handed in <?php echo esc_html( lit_date( $s->submitted_at, true ) ); ?><?php echo $s->attempt > 1 ? ', attempt ' . (int) $s->attempt : ''; ?>. <a href="<?php echo esc_url( lit_url( 'teach/students/' . $c->id . '/' . $s->user_id ) ); ?>">See all their work</a></p>
 	<?php if ( ! $quiz && trim( wp_strip_all_tags( $i->body ) ) ) : ?><details class="brief"><summary>What they were asked to do</summary><div class="prose"><?php echo lit_clean_html( $i->body ); // phpcs:ignore ?></div></details><?php endif; ?>
 	<?php if ( ! $quiz ) { require LIT_DIR . 'views/part-work.php'; } ?>
+	<?php if ( current_user_can( 'lit_manage' ) && lit_may_have_chance( $i, $s->user_id ) ) : ?><div class="flag chance"><p><?php echo esc_html( lit_name( $s->user_id ) ); ?> did not pass this exam. The pass mark is <?php echo (int) $i->pass_mark; ?>%.</p><?php echo lit_button( 'chance', array( 'item_id' => $i->id, 'user_id' => $s->user_id ), 'Give a second chance', 'btn', lit_name( $s->user_id ) . ' will be able to take ' . $i->title . ' one more time. Their first attempt is kept, and they will be told.' ); // phpcs:ignore ?></div>
+	<?php elseif ( lit_has_chance( $i, $s->user_id ) ) : ?><p class="flag">They have a second chance at this exam and have not used it yet.</p><?php endif; ?>
 	<?php if ( $newer ) : ?><p class="flag">The student has handed in a newer version of this.</p><?php endif; ?>
 	<form method="post" class="stack mark">
 		<?php echo lit_nonce( 'grade' ); // phpcs:ignore ?><input type="hidden" name="submission_id" value="<?php echo (int) $s->id; ?>">

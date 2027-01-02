@@ -162,6 +162,53 @@ function lit_attempts( $item_id, $user_id ) {
 	return lit_rows( 'SELECT * FROM {submissions} WHERE item_id = %d AND user_id = %d ORDER BY attempt', $item_id, $user_id );
 }
 
+/** Second chances an admin has given someone: item id => how many. */
+function lit_chances( $user_id ) { $c = get_user_meta( $user_id, 'lit_chances', true ); return is_array( $c ) ? $c : array(); }
+
+/** Attempts everyone gets. An exam is taken once. */
+function lit_base_attempts( $item ) { return 'exam' === $item->type ? 1 : max( 1, (int) $item->attempts ); }
+
+/** Attempts this person gets, second chances included. */
+function lit_allowed( $item, $user_id ) { return lit_base_attempts( $item ) + (int) ( lit_chances( $user_id )[ $item->id ] ?? 0 ); }
+
+/** Someone who has failed an exam, with nothing left to try, can be given a second chance. */
+function lit_may_have_chance( $item, $user_id ) {
+	if ( 'exam' !== $item->type ) { return false; }
+	lit_close_expired( $item, $user_id );
+	$subs = lit_attempts( $item->id, $user_id );
+	return $subs && 'failed' === lit_item_status( $item, $user_id, null, array( $item->id => $subs ) )[0] && count( $subs ) >= lit_allowed( $item, $user_id );
+}
+
+/** A second chance that has been given and not used yet. */
+function lit_has_chance( $item, $user_id ) { return 'exam' === $item->type && ! empty( lit_chances( $user_id )[ $item->id ] ) && count( lit_attempts( $item->id, $user_id ) ) < lit_allowed( $item, $user_id ); }
+
+/** Give it. Everything already handed in is kept. Returns the last day to take it, or an error. */
+function lit_give_chance( $item, $user_id ) {
+	$e = lit_enrolment( $item->course_id, $user_id );
+	if ( ! $e || ! lit_may_have_chance( $item, $user_id ) ) { return new WP_Error( 'lit', 'A second chance is for a student who has taken the exam and did not pass.' ); }
+	$all = lit_chances( $user_id );
+	$all[ $item->id ] = (int) ( $all[ $item->id ] ?? 0 ) + 1;
+	update_user_meta( $user_id, 'lit_chances', $all );
+	$c = lit_row( 'courses', $item->course_id );
+	// If the course has closed, or is about to, a second chance is worth nothing without time to use it.
+	$week = lit_add_days( lit_day_start( wp_date( 'Y-m-d' ) ), 8 );
+	if ( lit_student_end( $c, $e ) < $week ) { lit_update( 'enrolments', array( 'extended_until' => $week ), $e->id ); $e = lit_enrolment( $c->id, $user_id ); }
+	lit_forget();
+	$by = lit_student_end( $c, $e );
+	lit_notify( $user_id, 'chance', 'You have a second chance: ' . $item->title, 'You can take ' . $item->title . ' on ' . $c->title . ' one more time. Look through the lessons first, then start when you are ready. Hand it in by ' . lit_close_date( $by ) . '.', 'learn/' . $c->slug . '/' . $item->id, 'chance-' . $item->id . '-' . $all[ $item->id ] );
+	return $by;
+}
+
+/** Does unfinished work stop a student from going further? Work out of attempts, and second chances, do not. */
+function lit_holds( $item, $status, $user_id ) {
+	if ( ! in_array( $status, array( 'todo', 'started', 'returned', 'failed' ), true ) ) { return false; }
+	if ( 'assignment' === $item->type || 'lesson' === $item->type ) { return 'failed' !== $status; }
+	if ( 'todo' === $status ) { return true; }
+	$n = 0;
+	foreach ( lit_attempts( $item->id, $user_id ) as $s ) { if ( 'graded' === $s->status ) { $n++; } }
+	return $n < lit_base_attempts( $item );
+}
+
 /** Seconds of leeway for slow connections on timed quizzes. */
 const LIT_TIMER_GRACE = 60;
 

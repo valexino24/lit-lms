@@ -93,7 +93,7 @@ function lit_mcp_tools() {
 	$item = array(
 		'type' => $enum( array( 'lesson', 'quiz', 'assignment', 'exam' ), 'What kind of item this is.' ), 'title' => $str( 'Title.' ),
 		'body' => $str( 'Notes or instructions as simple HTML: p, h3, strong, em, ul, ol, li, blockquote, a.' ), 'video' => $str( 'YouTube link.' ), 'video_start' => $str( 'Play only part of the video: where to start, such as 1:22. Send an empty text to clear it.' ), 'video_end' => $str( 'Where to stop, such as 3:57. Send an empty text to play to the end.' ), 'minutes' => $int( 'How long it really takes: the length of the video part, plus reading and questions. This is added up and shown to students, so do not round it up.' ),
-		'pass_mark' => $int( 'Percent, 0 to 100.' ), 'attempts' => $int( 'Quiz or exam attempts.' ), 'time_limit' => $int( 'Minutes. 0 for none.' ), 'draw' => $int( 'Quiz or exam: give each student this many at random. 0 for all.' ), 'shuffle' => array( 'type' => 'boolean', 'description' => 'Mix up questions and answers differently for each student. On unless you turn it off. Lesson checks are always mixed.' ),
+		'pass_mark' => $int( 'Percent, 0 to 100.' ), 'attempts' => $int( 'Quiz attempts. An exam is always taken once; an admin can give a second chance to someone who failed.' ), 'time_limit' => $int( 'Minutes. 0 for none.' ), 'draw' => $int( 'Quiz or exam: give each student this many at random. 0 for all.' ), 'shuffle' => array( 'type' => 'boolean', 'description' => 'Mix up questions and answers differently for each student. On unless you turn it off. Lesson checks are always mixed.' ),
 		'questions' => array( 'type' => 'array', 'items' => $question, 'description' => 'On a lesson these are a check the student must get right before moving on.' ),
 	);
 	$course = array(
@@ -129,6 +129,7 @@ function lit_mcp_tools() {
 		'add_item'         => array( 'Add a lesson, quiz, assignment or exam', 'Add an item to the end of a week.', array( 'week_id' => $int( 'Week id.' ) ) + $item, array( 'week_id', 'type', 'title' ), false ),
 		'update_item'      => array( 'Change an item', 'Change a lesson, quiz, assignment or exam. Sending questions replaces them all.', array( 'item_id' => $int( 'Item id.' ) ) + $edit, array( 'item_id' ), false ),
 		'student_progress' => array( 'Student progress', 'How each student on a course is doing, by name.', array( 'course_id' => $int( 'Course id.' ) ), array( 'course_id' ), true ),
+		'give_second_chance' => array( 'Give a second chance at an exam', 'Let one student who took an exam and did not pass take it once more. Their first attempt is kept. Get a clear yes that names the student first.', array( 'course_id' => $int( 'Course id.' ), 'student_id' => $int( 'From student_progress.' ), 'item_id' => $int( 'The exam, from get_course.' ) ), array( 'course_id', 'student_id', 'item_id' ), false ),
 		'give_extra_time'  => array( 'Give a student extra time', 'Accept one student\'s work until the end of a date, after the course has closed for others.', array( 'course_id' => $int( 'Course id.' ), 'student_id' => $int( 'From student_progress.' ), 'until' => $str( 'YYYY-MM-DD, or empty to remove.' ) ), array( 'course_id', 'student_id', 'until' ), false ),
 		'get_site'         => array( 'Read the website', 'Name, colour, contact details, access rule, menu, footer, extra CSS, changed labels, and a list of pages with their sections.', array(), array(), true ),
 		'get_page'         => array( 'Read a page', 'Every section of one page, with ids and wording.', array( 'page' => $str( 'Page name from get_site. The landing page is home.' ) ), array( 'page' ), true ),
@@ -356,6 +357,11 @@ function lit_mcp_call( $name, $a ) {
 				$out[] = array( 'student_id' => (int) $e->user_id, 'access' => ! $e->paused_at, 'last_seen' => lit_seen( $e->user_id ), 'name' => lit_name( $e->user_id ), 'group' => $e->group_name, 'done' => $r['done'], 'total' => $r['total'], 'average_score' => null === $r['average'] ? null : round( $r['average'], 1 ), 'finished' => (bool) $e->completed_at, 'not_done' => $not );
 			}
 			return array( 'course' => lit_mcp_course_line( $course ), 'students' => $out );
+		case 'give_second_chance':
+			$i = lit_row( 'items', (int) $a['item_id'] );
+			if ( ! $i || (int) $i->course_id !== (int) $course->id ) { return new WP_Error( 'lit', 'That exam is not on this course.' ); }
+			$r = lit_give_chance( $i, (int) $a['student_id'] );
+			return is_wp_error( $r ) ? $r : array( 'saved' => true, 'student' => lit_name( (int) $a['student_id'] ), 'exam' => $i->title, 'hand_in_by' => wp_date( 'Y-m-d H:i', $r - 60 ) );
 		case 'give_extra_time':
 			$e = lit_enrolment( $course->id, (int) $a['student_id'] );
 			if ( ! $e ) { return new WP_Error( 'lit', 'That student is not on this course.' ); }
