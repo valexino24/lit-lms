@@ -124,6 +124,22 @@
 		ready();
 	});
 
+	// Moving between lessons: show that something is happening, and tell the next page to open at its top (assets/arrive.js).
+	var loading = document.querySelector('.loading');
+	var onward = function (say, now) {
+		try { sessionStorage.setItem('lit-onward', JSON.stringify({ at: Date.now(), from: location.pathname + location.search, say: say })); } catch (e) { /* Private browsing. */ }
+		if (loading) { loading.querySelector('b').textContent = now || say; loading.classList.add('on'); }
+	};
+	document.addEventListener('click', function (e) {
+		var a = e.target.closest && e.target.closest('a[data-load]');
+		if (a && !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { onward(a.dataset.load); }
+	});
+	document.addEventListener('submit', function (e) {
+		var b = e.target.id ? document.querySelector('button[data-load][form="' + e.target.id + '"]') : null;
+		if (b && !e.defaultPrevented) { onward(b.dataset.load, e.target.id === 'check' ? 'Checking your answers' : ''); }
+	});
+	window.addEventListener('pageshow', function (e) { if (e.persisted && loading) { loading.classList.remove('on'); } });
+
 	// Ask first, and stop double taps.
 	document.addEventListener('submit', function (e) {
 		var f = e.target;

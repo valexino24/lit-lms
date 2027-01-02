@@ -54,8 +54,10 @@ ob_start();
 <link rel="preload" href="<?php echo esc_url( LIT_URL . 'assets/archivo.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?php echo esc_url( LIT_URL . 'assets/lit.css?v=' . $ver ); ?>">
 <style>:root{--main:<?php echo esc_attr( $s['primary'] ); ?>;--main-d:<?php echo esc_attr( lit_shade( $s['primary'], -0.3 ) ); ?>;--tint:<?php echo esc_attr( lit_shade( $s['primary'], 0.93 ) ); ?>;--tint2:<?php echo esc_attr( lit_shade( $s['primary'], 0.84 ) ); ?>;--deep:<?php echo esc_attr( lit_shade( $s['primary'], -0.68 ) ); ?>;--glow:<?php echo esc_attr( lit_shade( $s['primary'], 0.62 ) ); ?>;--bright:<?php echo esc_attr( lit_shade( $s['primary'], 0.12 ) ); ?>}<?php echo $site['css']; // phpcs:ignore -- cleaned in lit_clean_css(). ?></style>
-</head>
+<?php if ( $user->ID ) : ?><script src="<?php echo esc_url( LIT_URL . 'assets/arrive.js?v=' . LIT_VERSION ); ?>" data-cfasync="false"></script>
+<?php endif; ?></head>
 <body class="<?php echo esc_attr( $class . ( $side ? ' has-side' : '' ) ); ?>">
+<?php if ( $user->ID ) : ?><div class="loading" role="status"><div><i aria-hidden="true"></i><b>Loading next lesson</b></div></div><?php endif; ?>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar-in">
 	<a class="brand" href="<?php echo esc_url( $menu && 'land' !== $class ? lit_landing_for() : lit_home_url() ); ?>">

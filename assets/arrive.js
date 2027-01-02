@@ -1,0 +1,19 @@
+/* Runs before the page is drawn. After "Go to next lesson" it keeps the loading screen up until the new lesson is ready, at the top. */
+(function () {
+	'use strict';
+	var s, h = document.documentElement;
+	try { s = JSON.parse(sessionStorage.getItem('lit-onward') || 'null'); sessionStorage.removeItem('lit-onward'); } catch (e) { s = null; }
+	// The same address again means an answer was wrong: stay there and let the page show which one.
+	if (!s || Date.now() - s.at > 60000 || s.from === location.pathname + location.search || location.hash) { return; }
+	try { history.scrollRestoration = 'manual'; } catch (e) { /* Old browser. */ }
+	h.classList.add('arriving');
+	var top = function () { window.scrollTo(0, 0); }, began = Date.now();
+	document.addEventListener('DOMContentLoaded', function () {
+		var t = document.querySelector('.loading b');
+		if (t && s.say) { t.textContent = s.say; }
+		top();
+		var done = function () { top(); requestAnimationFrame(function () { top(); h.classList.remove('arriving'); }); setTimeout(function () { try { history.scrollRestoration = 'auto'; } catch (e) { /* Old browser. */ } }, 500); };
+		setTimeout(done, Math.max(0, 1100 - (Date.now() - began)));
+	});
+	window.addEventListener('load', top, { once: true });
+})();

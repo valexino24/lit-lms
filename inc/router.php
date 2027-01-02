@@ -309,6 +309,13 @@ function lit_video( $url, $title ) {
 /** The list of people waiting for a yes or no, kept apart so it cannot disturb the page it is on. */
 function lit_pending( $only = '', $user = 0 ) { require LIT_DIR . 'views/part-pending.php'; }
 
+/** What the loading screen says on the way to the next step of a course. */
+function lit_loading_word( $next ) {
+	if ( ! $next ) { return 'Loading'; }
+	$w = array( 'lesson' => 'next lesson', 'quiz' => 'the quiz', 'assignment' => 'the assignment', 'exam' => 'the assessment' );
+	return 'Loading ' . $w[ $next->type ];
+}
+
 /** The arrow on every way back. */
 function lit_arrow() { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/></svg>'; }
 

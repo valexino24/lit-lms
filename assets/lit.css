@@ -901,3 +901,15 @@ input::placeholder,textarea::placeholder{color:#8a8185;opacity:1}
 @media (min-width:64rem){.stage-back{display:none}}
 @media (max-width:63.99rem){.nextbar .prev-top{display:none}}
 @media (max-width:47.99rem){.nextbar .prev{width:2.75rem;padding:0;justify-content:center}.nextbar>div{gap:.75rem}}
+
+/* Loading screen between lessons. It lifts by itself after a few seconds if scripts fail. */
+.loading{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#fff;color:var(--ink)}
+.loading.on,.arriving .loading{display:grid}
+.arriving .loading{animation:loadout 0s 8s forwards}
+.loading>div{display:grid;justify-items:center;gap:1.1rem;padding:1.5rem;text-align:center}
+.loading b{font-size:1.125rem;font-weight:600}
+.loading i{width:2.75rem;height:2.75rem;border:4px solid var(--tint2);border-top-color:var(--main);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes loadout{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.loading i{animation-duration:2.4s}}
+@media print{.loading{display:none!important}}
